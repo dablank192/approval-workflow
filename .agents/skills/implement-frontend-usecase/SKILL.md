@@ -35,9 +35,13 @@ Superpowers remains responsible for generic engineering practices such as:
 
 # 1. Core Flow
 
-The Agent must follow this sequence:
+The Agent must follow this sequence, integrating Impeccable commands at their respective phases:
 
 ```text
+[Conditional] Phase 0: Reverse-engineer BA Draft from Backend
+        ↓  (only when /docs is missing & owner requests it)
+🛑 HUMAN APPROVAL (Gate 0: BA Draft Review)
+        ↓
 BA Use Case / Business Rules
         ↓
 Requirement Extraction
@@ -46,23 +50,27 @@ Runtime OpenAPI + Read-only Backend Trace
         ↓
 01 Alignment Report
         ↓
-HUMAN APPROVAL
+🛑 HUMAN APPROVAL (Gate 1: Alignment)
+        ↓
+UI Design (/impeccable shape, onboard, clarify)
         ↓
 02 UI Design Report
         ↓
-HUMAN APPROVAL
+🛑 HUMAN APPROVAL (Gate 2: UI Design)
+        ↓
+Implementation Planning (Component & State Architecture)
         ↓
 03 Implementation Plan
         ↓
-HUMAN APPROVAL
+🛑 HUMAN APPROVAL (Gate 3: Implementation Plan)
         ↓
-Frontend Implementation
+Frontend Implementation (Craft Floor, /impeccable harden, animate)
         ↓
-Compile / Type Check
-        ↓
-Unit / Component Tests
+Compile / Type Check / Unit & Component Tests
         ↓
 Real Backend Integration / E2E Tests
+        ↓
+Browser Verification & Quality Audit (/impeccable critique, audit, polish)
         ↓
 04 Implementation & Test Report
 ```
@@ -74,6 +82,28 @@ The Agent MUST NOT skip the three mandatory approval gates:
 3. Implementation Plan Approval
 
 Production frontend coding may begin only after all three are approved.
+
+---
+
+## Impeccable Commands Mapping Matrix
+
+The following table maps `/impeccable` design and craft commands to each phase of the frontend use case workflow:
+
+| Workflow Phase | Impeccable Command / Technique | Purpose & Deliverables | Output / Artifact Impact |
+|---|---|---|---|
+| **Project Baseline** | `/impeccable init` | Establish design foundations in `PRODUCT.md` and `DESIGN.md`. Default to `Operate` mode for enterprise SaaS approval workflows. | `PRODUCT.md`, `DESIGN.md` |
+| | `/impeccable extract` | Extract shared tokens, color scales, typography rules, and shadcn/ui primitives. | Shared UI token definitions |
+| **Phase 6: UI Design** | `/impeccable shape <surface>` | Plan visual hierarchy, information density, card grouping, and layout structure before coding. | Feeds into `02-ui-design-report.md` |
+| | `/impeccable onboard <surface>` | Design actionable, high-craft empty states and first-run experiences (e.g. empty inbox, zero requests). | Empty-state wireframe & matrix |
+| | `/impeccable clarify <surface>` | Audit UX copy, labels, helper texts, and button labels against BA specifications for clear cognitive ergonomics. | Form & action copy definitions |
+| **Phase 10: Implementation** | Craft Floor (`craft-floor.md`) | Maintain strict spacing rhythm (4/8px grid), typographic scale, semantic colors, and accessible contrast. | Production code standards |
+| | `/impeccable harden <target>` | Check edge cases: text overflow/truncation, long usernames, date/currency formatting, disabled action buttons. | Edge-case resilient components |
+| | `/impeccable animate <target>` | Implement purposeful, subtle micro-interactions (status badge transitions, modal/drawer transitions) without distracting motion. | Micro-interactions |
+| **Phase 12–13 & Verification** | `/impeccable critique <target>` | Conduct heuristic UX design review and scoring. | Heuristic feedback |
+| | `/impeccable audit <target>` | Run automated quality checks: accessibility (WCAG contrast, ARIA labels, focus states), responsive breakpoints, performance. | A11y & responsive defect list |
+| | `/impeccable polish <target>` | Final quality pass to eliminate visual drift, fix spacing rhythm, focus rings, hover/active states. | Shipped visual polish |
+| | `/impeccable live` / `generate` | *(Optional/Iterate)* Real-time in-browser variant iteration and generation when dev server is running. | Rapid interactive refinement |
+| **Phase 14: Final Report** | Impeccable Audit Section | Document critique score, a11y compliance, responsive verification, and polish status. | Included in `04-implementation-test-report.md` |
 
 ## Frontend Use Case Workflow
 
@@ -136,6 +166,64 @@ Small or medium decisions do not require separate Markdown files unless they mat
 - implementation scope
 - architecture
 - test coverage
+
+---
+
+# 2.5 Phase 0 — Reverse-engineer BA Draft from Backend (Conditional)
+
+Run this phase **only when** the relevant use cases or business rules do not yet exist in `/docs/use-cases/` or `/docs/business-rules/`, **and** the human owner has explicitly requested it.
+
+The goal is to give the human owner a draft to review. It does **not** create business truth.
+
+## Why this phase needs strict rules
+
+When BA documents are derived from the backend, the Phase 5 alignment matrix compares the backend with itself and will always look aligned. Backend bugs would be recorded as "business rules". The rules below exist to prevent that.
+
+## Inputs (read-only)
+
+- Endpoint controllers and MediatR handlers
+- Domain exceptions and the global exception handler (HTTP status + `detail` mapping)
+- Entities, EF configurations (constraints, lengths, nullability)
+- Backend integration tests (treat test names and assertions as intent evidence)
+- Related modules where a rule crosses module boundaries (e.g. inbox visibility)
+
+## Outputs
+
+Written only with the human owner's explicit permission to write outside `/frontend`:
+
+```text
+docs/
+├── use-cases/
+│   └── UC-<MODULE>-<NN>-<slug>.md      one file per use case
+└── business-rules/
+    └── BR-<MODULE>-<slug>.md           one file per module
+```
+
+Each use case file contains: header table (ID, actor, goal, endpoint, related BRs, evidence link), preconditions, trigger, main flow, postconditions, alternative flows, exception flows, data in/out, open issues.
+
+Each business-rule file contains: glossary, status code tables + state diagram, access rules, state/process rules, data rules, **Backend Observations**, backend error catalog.
+
+## Mandatory rules
+
+1. **Mark everything as DRAFT.** Every file starts with a `DRAFT — reverse-engineered from backend` warning that includes the source commit.
+2. **Cite evidence for every rule.** Link to the file and line range. Classify certainty as `Code` (read directly) or `Suy luận` (inferred from framework behavior or from missing code; must be verified at runtime in Phase 3).
+3. **Never turn suspicious behavior into a rule.** Behavior that looks like a bug, a gap, an inconsistency, or an unclear intent goes into **Backend Observations** (`OBS-<MODULE>-NN`) with severity, frontend impact, and a question for the owner.
+4. **Never invent user-facing messages.** The "Thông báo cho người dùng" column stays `TBD` for the owner to fill. Record only the observed backend HTTP status and `detail`.
+5. **Record the error discriminator honestly.** If several business conditions share the same HTTP status and/or `detail`, state that explicitly and raise an observation.
+6. **Note test coverage.** If backend tests cover only the happy path, say so; exception flows are then code-derived only.
+7. **Start with one module** unless the owner asks otherwise, so the owner can approve the format first.
+
+## Phase 0 Approval Gate
+
+After writing the drafts, the Agent MUST STOP and present them to the human owner.
+
+The owner must, for each item:
+
+- confirm or correct each BR
+- answer each OBS (intended → promote to BR; not intended → backend owner fixes; undecided → affected flow is BLOCKED in Phase 5)
+- fill user-facing messages
+
+Only after the owner approves and removes the DRAFT status do these documents become the business source of truth for Phase 1.
 
 ---
 
@@ -421,6 +509,23 @@ Prefer:
 - consistency
 - usability over decoration
 
+### Impeccable Design Integration in Phase 6:
+
+1. **Surface Mode (`Operate` Mode)**:
+   - For this enterprise Approval Workflow application, default to Impeccable's **`Operate`** mode.
+   - Core goals: fast scanability, minimal visual noise, clear information density, calm and authoritative visual hierarchy, obvious next actions.
+
+2. **Structure & Hierarchy with `/impeccable shape <surface>`**:
+   - Plan layout grouping, grid rhythm, visual hierarchy, and component boundaries before writing code.
+   - Choose between inline cards vs drawers vs modals based on task frequency and complexity.
+
+3. **Empty States with `/impeccable onboard <surface>`**:
+   - Design intentional, actionable empty states (e.g. empty inbox, no pending approvals, zero requests created) providing a clear next step instead of sterile "No data" notices.
+
+4. **UX Copy & Labels with `/impeccable clarify <surface>`**:
+   - Audit UX copy, button verbs, table headers, and form field helper texts.
+   - Ensure labels strictly match BA specifications while maximizing cognitive ergonomics and clarity.
+
 The Agent MUST NOT change:
 
 - business rules
@@ -489,7 +594,7 @@ Example:
 
 ### 3. UI State Matrix
 
-Include all relevant visual states.
+Include all relevant visual states (incorporating empty states designed via `/impeccable onboard` and copy clarified via `/impeccable clarify`).
 
 Example:
 
@@ -500,6 +605,14 @@ Example:
 | Empty | No data | Show empty state |
 | Business Error | Known backend error | Show mapped BA message |
 | Technical Error | Unexpected failure | Show generic error state |
+
+### 4. Impeccable Design Directives Summary
+
+Include a brief summary of:
+- Selected mode (`Operate`)
+- Information density & spacing rhythm decisions
+- Empty state call-to-action strategy (from `/impeccable onboard`)
+- Key UX copy refinements (from `/impeccable clarify`)
 
 The default UI Design Report does NOT require:
 
@@ -759,6 +872,26 @@ Do not introduce:
 
 without explicit approval.
 
+### Impeccable Craft & Hardening Standards:
+
+1. **Craft Floor Adherence (`craft-floor.md`)**:
+   - Spacing: Strict adherence to 4px / 8px spacing grid; avoid arbitrary one-off paddings or margins.
+   - Typography: Use defined semantic scale with clear hierarchy (e.g. page header, card title, body, caption).
+   - Colors: Use semantic design tokens from Tailwind/shadcn; never introduce random ad-hoc hex codes.
+   - Contrast: Ensure all text, badges, and icons meet WCAG AA contrast standards.
+
+2. **Hardening with `/impeccable harden <target>`**:
+   - Ensure component resilience against extreme or unexpected data:
+     - Long text truncation (e.g. long request titles, email addresses) with tooltip fallback.
+     - Empty arrays, null fields, and boundary values.
+     - Proper formatting for dates, times, and numbers.
+     - Strict disabled and loading states during async mutations to prevent duplicate submissions.
+
+3. **Subtle Motion with `/impeccable animate <target>`**:
+   - Add purposeful, subtle transitions (status badge shifts, drawer sliding, modal fades, loading skeletons).
+   - Keep durations concise (150ms–200ms) with ease-out curves; always respect `prefers-reduced-motion`.
+   - Never add decorative or distracting motion in `Operate` mode.
+
 Implement only approved scope.
 
 Do not silently change:
@@ -866,7 +999,7 @@ and document the reason.
 
 ---
 
-# 20. Browser Verification Rule
+# 20. Browser Verification & Impeccable Quality Pass
 
 Browser verification is DEFAULT after production frontend implementation.
 
@@ -881,7 +1014,26 @@ When browser tooling is available:
 7. Capture screenshots or recordings when useful.
 8. Use browser observations as evidence for integration/E2E results.
 
-Browser tooling is primarily a post-code verification tool.
+### Impeccable Verification & Quality Audit:
+
+Alongside functional verification, execute Impeccable quality passes on the target surface:
+
+1. **UX Critique with `/impeccable critique <target>`**:
+   - Run heuristic review of the rendered interface.
+   - Evaluate visual hierarchy, scanability, contrast, and action clarity.
+
+2. **Automated Technical Quality Audit with `/impeccable audit <target>`**:
+   - Verify accessibility (A11y): WCAG AA contrast, ARIA labels, tab order, keyboard navigation.
+   - Verify responsive behavior: Check layout integrity across desktop, tablet, and mobile breakpoints.
+   - Check UI rendering performance.
+
+3. **Final Craft Polish with `/impeccable polish <target>`**:
+   - Eliminate residual visual drift, align spacing rhythm, refine focus rings, hover/active states.
+
+4. **Live Iteration (Optional) with `/impeccable live` or `/impeccable generate`**:
+   - If interactive tweaking is needed while the dev server runs, use live browser variant inspection or generation.
+
+Browser tooling is primarily a post-code verification and quality audit tool.
 
 It is not a default pre-code design-prototyping step.
 
@@ -932,6 +1084,13 @@ Include:
 - integration test status
 - browser / Playwright status
 - issues found during real integration
+
+### Impeccable Quality & Craft Audit Results
+
+Document the outcome of the Impeccable review passes:
+- **Critique Summary (`/impeccable critique`)**: Heuristic score and UX observations.
+- **Audit Findings (`/impeccable audit`)**: A11y (WCAG contrast, focus, ARIA) and responsive breakpoint check status.
+- **Polish & Hardening Confirmation (`/impeccable harden`, `/impeccable polish`)**: Confirmation that edge cases, text truncation, and spacing rhythm have been verified.
 
 ### Executed Test Case Matrix
 
@@ -1053,6 +1212,14 @@ it must return to the appropriate review gate.
 
 ```text
 ┌─────────────────────────────┐
+│ [Conditional] Phase 0       │
+│ Reverse-engineer BA Draft   │
+│ (/docs missing + requested) │
+└──────────────┬──────────────┘
+               ↓
+      🛑 HUMAN APPROVAL (Gate 0)
+               ↓
+┌─────────────────────────────┐
 │ BA Use Case / Business Rule │
 └──────────────┬──────────────┘
                ↓
@@ -1074,18 +1241,20 @@ it must return to the appropriate review gate.
 │ Mapping Matrix              │
 └──────────────┬──────────────┘
                ↓
-        HUMAN APPROVAL
+      🛑 HUMAN APPROVAL (Gate 1)
                ↓
            UI Design
+   (/impeccable shape, onboard, clarify)
                ↓
 ┌─────────────────────────────┐
 │ 02 UI Design Report (.md)   │
 │ - ASCII wireframe           │
 │ - Component inventory       │
 │ - UI state matrix           │
+│ - Impeccable Design Choices │
 └──────────────┬──────────────┘
                ↓
-        HUMAN APPROVAL
+      🛑 HUMAN APPROVAL (Gate 2)
                ↓
      Implementation Planning
                ↓
@@ -1094,9 +1263,10 @@ it must return to the appropriate review gate.
 │ + Test Plan                 │
 └──────────────┬──────────────┘
                ↓
-        HUMAN APPROVAL
+      🛑 HUMAN APPROVAL (Gate 3)
                ↓
        Production FE Code
+ (Craft Floor, /impeccable harden, animate)
                ↓
       Compile / Type Check
                ↓
@@ -1106,10 +1276,14 @@ it must return to the appropriate review gate.
                ↓
      Browser / Playwright E2E
                ↓
+    Impeccable Quality Pass
+ (/impeccable critique, audit, polish)
+               ↓
 ┌─────────────────────────────┐
 │ 04 Implementation & Test    │
 │ Report (.md)                │
 │ + Executed Testcase Matrix  │
+│ + Impeccable Audit Results  │
 └─────────────────────────────┘
 ```
 
