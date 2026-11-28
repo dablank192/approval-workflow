@@ -2,6 +2,7 @@ using System;
 using ApprovalWorkflow.Common.Api;
 using ApprovalWorkflow.Common.Exceptions;
 using ApprovalWorkflow.Common.Extensions;
+using ApprovalWorkflow.Feature.User.Exception;
 using ApprovalWorkflow.Feature.Workspace.Exceptions;
 using ApprovalWorkflow.Infrastructure.Persistence;
 using ApprovalWorkflow.Infrastructure.Persistence.Entities;
@@ -17,7 +18,7 @@ public record UserGetQuery(
     Guid CurrentUserId,
     Guid? UserId,
     string? UserEmail
-) : IRequest<UserGetResult>;
+) : IRequest<UserGetResult?>;
 
 public record UserGetSubQuery(
     Guid WorkspaceId,
@@ -60,8 +61,17 @@ public class Handler(
     AppDbContext dbContext
 ) : IRequestHandler<UserGetQuery, UserGetResult>
 {
-    public async Task<UserGetResult> Handle(UserGetQuery req, CancellationToken ct)
+    public async Task<UserGetResult?> Handle(UserGetQuery req, CancellationToken ct)
     {
+        var hasUserId = req.UserId.HasValue;
+        var hasUserEmail = !string.IsNullOrEmpty(req.UserEmail);
+
+        var normalizeEmail = req.UserEmail?.ToLowerInvariant().Trim();
+
+        if(hasUserId == hasUserEmail) throw new InvalidUserLookupException(
+            reason: "User can only enter either User Id or User email"
+        );
+        
         var validWp = await dbContext.WorkSpace.AnyAsync(
             t => t.Id == req.WorkspaceId
             ,ct
@@ -83,12 +93,14 @@ public class Handler(
 
         var validUser = await dbContext.User.FirstOrDefaultAsync(
             t => t.Id == req.UserId
-            || t.Email == req.UserEmail
+            || (hasUserEmail && t.Email.ToLower() == normalizeEmail)
             ,ct
         );
+        if(validUser is null) return null;
 
         var isValidUserWpMember = await dbContext.WorkSpaceMember.AnyAsync(
             t => t.UserId == validUser.Id
+            && t.WorkSpaceId == req.WorkspaceId
             ,ct
         );
 
