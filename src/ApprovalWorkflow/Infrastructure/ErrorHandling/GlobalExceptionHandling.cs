@@ -3,6 +3,7 @@ using ApprovalWorkflow.Common.Exceptions;
 using ApprovalWorkflow.Feature.Approval.Exceptions;
 using ApprovalWorkflow.Feature.Auth.Exceptions;
 using ApprovalWorkflow.Feature.Request.Exceptions;
+using ApprovalWorkflow.Feature.User.Exception;
 using ApprovalWorkflow.Feature.Workflow.Exceptions;
 using ApprovalWorkflow.Feature.Workspace.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
@@ -125,6 +126,16 @@ public class GlobalExceptionHandler(
             InvalidWorkflowDeactivationException => (
                 StatusCodes.Status403Forbidden,
                 "Invalid Workflow Deactivation"
+            ),
+
+            InvalidUserLookupException => (
+                StatusCodes.Status403Forbidden,
+                "Invalid User Lookup"
+            ),
+
+            DuplicateEmailException => (
+                StatusCodes.Status406NotAcceptable,
+                "Email is invalid or duplicate"
             ),
 
             _ => (

@@ -76,7 +76,13 @@ public class WorkflowGetTest : IClassFixture<WebAppFactory>
             Status = WorkflowStatus.Draft
         };
 
+        var createdAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        newWf.CreatedAt = createdAt.AddMinutes(1);
+        newWf2.CreatedAt = createdAt;
+
         dbContext.WorkFlow.AddRange(newWf, newWf2);
+
 
         _client.DefaultRequestHeaders.Add(
             name: "Cookie",
@@ -125,7 +131,7 @@ public class WorkflowGetTest : IClassFixture<WebAppFactory>
         var validwf = testDbContext.WorkFlow.FirstOrDefault(
             t => t.WorkSpaceId == newWp.Id
             &&
-            t.Id == newWf2.Id
+            t.Id == newWf.Id
         );
 
         Assert.Equal(

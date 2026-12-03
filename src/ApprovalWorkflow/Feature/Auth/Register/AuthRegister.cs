@@ -1,10 +1,12 @@
 using System;
 using ApprovalWorkflow.Common.Api;
+using ApprovalWorkflow.Feature.Auth.Exceptions;
 using ApprovalWorkflow.Infrastructure.Authentication;
 using ApprovalWorkflow.Infrastructure.Persistence;
 using ApprovalWorkflow.Infrastructure.Persistence.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ApprovalWorkflow.Feature.Auth.Register;
 
@@ -46,10 +48,20 @@ public class Handler(
     public async Task<AuthRegisterResult> Handle(AuthRegisterCommand req, CancellationToken ct)
     {
         var hashedPassword = Hasher.Hash(currentPassword: req.Password);
-        
-        var newUser = new User
+        var normalizeEmail = req.Email.Trim().ToLowerInvariant();
+
+        var emailExisted = await dbContext.User.AnyAsync(
+            t => t.Email == normalizeEmail
+            ,ct
+        );
+
+        if(emailExisted) throw new DuplicateEmailException(
+            reason: "Email Already Existed"
+        );
+
+        var newUser = new Infrastructure.Persistence.Entities.User
         {
-            Email = req.Email,
+            Email = normalizeEmail,
             Password = hashedPassword,
             DisplayName = req.DisplayName
         };

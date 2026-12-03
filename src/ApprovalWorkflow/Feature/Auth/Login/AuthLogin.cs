@@ -58,8 +58,10 @@ public class Handler(
 {
     public async Task<AuthLoginResult> Handle(AuthLoginCommand req, CancellationToken ct)
     {
+        var normalizedEmail = req.Email.Trim().ToLowerInvariant();
+
         var validEmail = await dbContext.User.FirstOrDefaultAsync(
-            t => t.Email == req.Email,
+            t => t.Email == normalizedEmail,
             ct
         )
         ?? throw new InvalidUsernameOrPasswordException("Incorrect Email");
