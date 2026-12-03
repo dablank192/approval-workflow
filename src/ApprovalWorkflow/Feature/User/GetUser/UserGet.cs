@@ -59,14 +59,18 @@ public class UserGet(
 
 public class Handler(
     AppDbContext dbContext
-) : IRequestHandler<UserGetQuery, UserGetResult>
+) : IRequestHandler<UserGetQuery, UserGetResult?>
 {
     public async Task<UserGetResult?> Handle(UserGetQuery req, CancellationToken ct)
     {
         var hasUserId = req.UserId.HasValue;
-        var hasUserEmail = !string.IsNullOrEmpty(req.UserEmail);
+        var hasUserEmail = !string.IsNullOrWhiteSpace(req.UserEmail);
 
         var normalizeEmail = req.UserEmail?.ToLowerInvariant().Trim();
+
+        if(hasUserId && req.UserId == Guid.Empty) throw new InvalidUserLookupException(
+            reason: "UserId must not be empty"
+        );
 
         if(hasUserId == hasUserEmail) throw new InvalidUserLookupException(
             reason: "User can only enter either User Id or User email"
