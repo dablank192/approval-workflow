@@ -133,6 +133,11 @@ public class GlobalExceptionHandler(
                 "Invalid User Lookup"
             ),
 
+            DuplicateEmailException => (
+                StatusCodes.Status406NotAcceptable,
+                "Email is invalid or duplicate"
+            ),
+
             _ => (
                 StatusCodes.Status500InternalServerError,
                 "Unknown System Error"

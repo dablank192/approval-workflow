@@ -11,7 +11,7 @@ public class UserConfig : IEntityTypeConfiguration<User>
     {
         builder.ToTable("User");
         builder.HasKey(t => t.Id);
-
+        
         builder.Property(t => t.Email)
         .HasMaxLength(255);
         builder.Property(t => t.Password)
@@ -19,7 +19,7 @@ public class UserConfig : IEntityTypeConfiguration<User>
         builder.Property(t => t.DisplayName)
         .HasMaxLength(200);
 
-        builder.HasIndex(t => t.Email);
+        builder.HasIndex(t => t.Email).IsUnique();
         builder.HasIndex(t => t.DisplayName);
     }
 }

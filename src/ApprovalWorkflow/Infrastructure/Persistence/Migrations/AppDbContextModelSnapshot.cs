@@ -159,7 +159,8 @@ namespace ApprovalWorkflow.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DisplayName");
 
-                    b.HasIndex("Email");
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.ToTable("User", (string)null);
                 });
