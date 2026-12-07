@@ -138,6 +138,11 @@ public class GlobalExceptionHandler(
                 "Email is invalid or duplicate"
             ),
 
+            UnauthorizedAccessException => (
+                StatusCodes.Status401Unauthorized,
+                "User's Unauthorized"
+            ),
+
             _ => (
                 StatusCodes.Status500InternalServerError,
                 "Unknown System Error"
