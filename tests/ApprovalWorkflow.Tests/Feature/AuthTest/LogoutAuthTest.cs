@@ -59,6 +59,10 @@ public class LogoutAuthTest : IClassFixture<WebAppFactory>
             cookie.Path.Value
         );
 
+        Assert.True(
+            cookie.Expires.Value < DateTimeOffset.UtcNow
+        );
+
         Assert.True(cookie.HttpOnly);
         Assert.True(cookie.Secure);
     }
