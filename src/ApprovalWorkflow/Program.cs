@@ -86,7 +86,7 @@ builder.Services.AddCors(
             name: "Frontend_CORS",
             policy =>
             {
-                policy.WithOrigins("https//:localhost:5173")
+                policy.WithOrigins("https://localhost:5173")
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();
