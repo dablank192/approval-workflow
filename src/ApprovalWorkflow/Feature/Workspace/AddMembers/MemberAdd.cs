@@ -61,7 +61,8 @@ public class Handler(
 {
     public async Task<MemberAddResult> Handle(MemberAddCommand req, CancellationToken ct)
     {
-        if(req.Roles == MemberRoles.Owner) throw new InvalidRoleAssignmentException(
+        if(req.Roles != MemberRoles.Owner
+        && req.Roles != MemberRoles.Member) throw new InvalidRoleAssignmentException(
             reason: "Owner role aren't allowed while adding new member"
         );
         
