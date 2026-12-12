@@ -67,6 +67,8 @@ public class Handler(
             t.WorkSpaceId == validWf.WorkSpaceId
             &&
             t.Status == MemberStatus.Active
+            &&
+            (t.Roles == MemberRoles.Admin || t.Roles == MemberRoles.Owner)
             ,ct
         )
         ?? throw new UserNotInWorkspaceException(

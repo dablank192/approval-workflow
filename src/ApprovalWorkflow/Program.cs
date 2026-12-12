@@ -78,12 +78,38 @@ builder.Services.AddAuthorization();
 
 
 
+//CORS Config
+builder.Services.AddCors(
+    option =>
+    {
+        option.AddPolicy(
+            name: "Frontend_CORS",
+            policy =>
+            {
+                policy.WithOrigins("https://localhost:5173")
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
+            }
+        );
+    }
+);
+
+
 var app = builder.Build();
 
 
 
 // Add Global Exception Handler
 app.UseExceptionHandler();
+
+
+app.UseHttpsRedirection();
+
+
+app.UseRouting();
+
+app.UseCors("Frontend_CORS");
 
 
 // Add Auth
@@ -103,7 +129,6 @@ if (app.Environment.IsDevelopment())
 }
 
 
-app.UseHttpsRedirection();
 
 
 app.Run();
