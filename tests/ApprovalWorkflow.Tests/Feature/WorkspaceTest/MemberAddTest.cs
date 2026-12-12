@@ -42,7 +42,7 @@ public class MemberAddTest : IClassFixture<WebAppFactory>
         
         var newMember = new User
         {
-            Email = "example123@email.com",
+            Email = "example1234@email.com",
             Password = "tester123",
             DisplayName = "Tester"           
         };

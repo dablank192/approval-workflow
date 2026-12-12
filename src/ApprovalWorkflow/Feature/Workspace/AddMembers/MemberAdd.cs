@@ -61,8 +61,9 @@ public class Handler(
 {
     public async Task<MemberAddResult> Handle(MemberAddCommand req, CancellationToken ct)
     {
-        if(req.Roles == MemberRoles.Owner) throw new InvalidRoleAssignmentException(
-            reason: "Owner role aren't allowed while adding new member"
+        if(req.Roles != MemberRoles.Admin
+        && req.Roles != MemberRoles.Member) throw new InvalidRoleAssignmentException(
+            reason: "Only Admin and Member roles are allowed"
         );
         
         var validUserRoles = await dbContext.WorkSpaceMember

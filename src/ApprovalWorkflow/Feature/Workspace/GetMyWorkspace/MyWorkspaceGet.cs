@@ -6,6 +6,7 @@ using ApprovalWorkflow.Common.Api;
 using ApprovalWorkflow.Common.Extensions;
 using ApprovalWorkflow.Feature.Workspace.CreateWorkspace;
 using ApprovalWorkflow.Infrastructure.Persistence;
+using ApprovalWorkflow.Infrastructure.Persistence.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -51,7 +52,8 @@ public class Handler(
     public async Task<List<MyWorkSpaceGetResult>> Handle(MyWorkspaceGetQuery req, CancellationToken ct)
     {
         var userWp = await dbContext.WorkSpaceMember
-        .Where(t => t.UserId == req.CurrentUserId)
+        .Where(t => t.UserId == req.CurrentUserId
+        && t.Status == MemberStatus.Active)
         .Select(t => new MyWorkSpaceGetResult(
             WorkspaceId: t.WorkSpace.Id,
             Name: t.WorkSpace.Name,
