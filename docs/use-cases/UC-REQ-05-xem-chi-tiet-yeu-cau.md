@@ -70,11 +70,11 @@ Không thay đổi dữ liệu.
 ```
 
 - `status` của yêu cầu dùng mã `DA/PED/APR/RJE/CCD`; `status` của bước dùng mã `PEN/APR/REJ/SKP` — xem BR-REQ §2.
-- `createdBy`, `approverUserId` chỉ là Guid — xem OBS-REQ-03.
+- `createdBy`, `approverUserId` chỉ là Guid (`GET /api/v1/user/lookup` chỉ cho `Owner`/`Admin` tra cứu, `Member` vẫn không lấy được tên người khác) — xem OBS-REQ-03.
 - Không có `createdAt` — xem OBS-REQ-13.
 
 ## Vấn đề mở
 
-- **OBS-REQ-03** — không hiển thị được tên người tạo / người phê duyệt.
+- **OBS-REQ-03** — `Member` thường không hiển thị được tên người tạo / người phê duyệt khác.
 - **OBS-REQ-06** — trạng thái bước mâu thuẫn khi yêu cầu đã hủy.
 - **OBS-REQ-13** — thiếu ngày tạo.

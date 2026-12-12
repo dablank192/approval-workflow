@@ -2,7 +2,7 @@
 
 > [!WARNING]
 > **Trạng thái: DRAFT — reverse-engineered from backend.**
-> Tài liệu này được trích xuất từ mã nguồn backend (commit `fdfca09`, branch `docs/ba-reverse-engineering`), **chưa phải** nguồn sự thật nghiệp vụ.
+> Tài liệu này được trích xuất từ mã nguồn backend (cập nhật theo `main` commit `b1c99ab`, branch `docs/ba-reverse-engineering`), **chưa phải** nguồn sự thật nghiệp vụ.
 > Human owner phải duyệt / sửa từng rule. Mọi rule bị owner bác bỏ sẽ trở thành **Alignment Issue** với backend.
 > Các hành vi đáng ngờ của backend **không** được ghi thành rule — xem mục [Backend Observations](#6-backend-observations).
 
@@ -68,8 +68,8 @@ stateDiagram-v2
     Draft --> Pending: UC-REQ-02 Gửi duyệt
     Draft --> Cancelled: UC-REQ-03 Hủy
     Pending --> Cancelled: UC-REQ-03 Hủy
-    Pending --> Approved: Module Approval (ngoài phạm vi)
-    Pending --> Rejected: Module Approval (ngoài phạm vi)
+    Pending --> Approved: UC-APR-02 Duyệt bước cuối
+    Pending --> Rejected: UC-APR-03 Từ chối bước
     Approved --> [*]
     Rejected --> [*]
     Cancelled --> [*]
@@ -122,8 +122,8 @@ stateDiagram-v2
 | ID | Mức | Quan sát | Ảnh hưởng tới Frontend | Câu hỏi cho owner |
 |---|---|---|---|---|
 | OBS-REQ-01 | 🔴 Cao | **Không có mã lỗi ổn định.** Lỗi trả về dạng ProblemDetails chỉ gồm HTTP status + `detail` chung theo loại exception. `Reason` chi tiết không bao giờ được trả về. Gửi duyệt có 3 lỗi khác nhau cùng HTTP 400 (không phải thành viên / workflow không hợp lệ / workflow không Active), trong đó 2 lỗi trùng cả `detail` "Invalid Workflow". | Frontend không phân biệt được lỗi để hiển thị thông báo đúng (AGENTS.md §11). Rẽ nhánh theo text `detail` là không được phép. | Backend có bổ sung mã lỗi máy đọc được (ví dụ `Request.WorkflowInactive`) không? |
-| OBS-REQ-02 | 🔴 Cao | **Không có endpoint liệt kê workflow của một workspace.** Chỉ có `GET /workflow/{id}/detail`. | UC-REQ-01 bước "chọn workflow" **không thể hiện thực** — người dùng không có cách chọn workflow. | Backend bổ sung endpoint? Chỉ liệt kê workflow Active? |
-| OBS-REQ-03 | 🟠 TB | **Không có cách lấy tên hiển thị người dùng.** Chi tiết yêu cầu chỉ trả `createdBy`, `approverUserId` (Guid); `GET /workspace/members` cũng chỉ trả `userId`. | Frontend chỉ hiển thị được Guid cho người tạo / người phê duyệt. | Bổ sung `displayName` vào response? |
+| OBS-REQ-02 | ✅ Đã xử lý | **Đã bổ sung endpoint liệt kê workflow theo workspace:** `GET /api/v1/workflow/{workspaceId}` ([WorkflowGet.cs](../../src/ApprovalWorkflow/Feature/Workflow/GetWorkflow/WorkflowGet.cs)). Trả về mọi trạng thái (`Draft`, `Active`, `Inactive`) kèm `stepCount`. | UC-REQ-01 có thể lấy danh sách workflow để chọn (cần chú ý lọc/cảnh báo nếu workflow không `Active`). | Đóng OBS hoặc bổ sung filter `status=Active`? |
+| OBS-REQ-03 | 🟠 TB (Một phần) | **Vẫn thiếu tên hiển thị cho `Member` thường.** Backend đã thêm `GET /api/v1/user/me` và `GET /api/v1/user/lookup` ([UserGet.cs](../../src/ApprovalWorkflow/Feature/User/GetUser/UserGet.cs)), nhưng `/user/lookup` chỉ cho **`Owner` hoặc `Admin`** gọi. `RequestDetailGet` và `GET /workspace/members` vẫn chỉ trả `Guid` (`createdBy`, `approverUserId`, `userId`). | User role `Member` xem chi tiết Request vẫn chỉ thấy `Guid` của người tạo / người phê duyệt khác; `Owner`/`Admin` phải gọi N+1 request sang `/user/lookup`. | Bổ sung `displayName` vào `RequestDetailGet` & `GetAllMember`, hoặc mở quyền `/user/lookup` cho thành viên Active? |
 | OBS-REQ-04 | 🟠 TB | `GET /request/me` trả **403** khi người dùng chưa là thành viên Active của workspace nào, thay vì danh sách rỗng. | Người dùng mới sẽ thấy lỗi quyền truy cập thay vì empty state. | Đúng ý đồ hay nên trả `[]`? |
 | OBS-REQ-05 | 🟠 TB | Tạo yêu cầu **không kiểm tra trạng thái workflow** → có thể tạo Draft trên workflow Draft/Inactive; chỉ bị chặn khi gửi duyệt. | Người dùng tạo được yêu cầu mà không bao giờ gửi đi được. | Có nên chặn ngay lúc tạo? |
 | OBS-REQ-06 | 🟠 TB | Hủy yêu cầu Pending **không cập nhật các bước phê duyệt** → chi tiết yêu cầu Cancelled vẫn hiện các bước `PEN`. `SKP` tồn tại nhưng không dùng. | Timeline phê duyệt hiển thị mâu thuẫn ("Đã hủy" nhưng các bước "Đang chờ"). | Khi hủy, các bước Pending có nên chuyển sang `SKP`? |

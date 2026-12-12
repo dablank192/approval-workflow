@@ -33,7 +33,7 @@ public class GetAllMember(
 ) : WorkspaceApi
 {
     [HttpGet("members")]
-    [ProducesResponseType<List<GetAllMemberResult>>(statusCode: StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<List<GetAllMemberResult>>>(statusCode: StatusCodes.Status200OK)]
     public async Task<IActionResult> HandleAsync([FromQuery] GetAllMemberSubQuery req)
     {
         var result = await sender.Send(new GetAllMemberQuery(

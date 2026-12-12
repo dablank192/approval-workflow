@@ -40,7 +40,7 @@ Người tạo chọn "Gửi duyệt" trên một yêu cầu Draft.
 ## Hậu điều kiện (thành công)
 
 - Yêu cầu ở trạng thái `PED`; có N bước phê duyệt `PEN` (N = số bước workflow).
-- Người phê duyệt bước đầu tiên thấy yêu cầu trong hộp duyệt *(theo module Approval — sẽ xác nhận khi trích xuất module đó)*.
+- Người phê duyệt bước đầu tiên thấy yêu cầu trong hộp duyệt ([UC-APR-01](UC-APR-01-xem-hop-thu-phe-duyet.md)).
 - Thay đổi workflow về sau không ảnh hưởng các bước đã snapshot.
 
 ## Luồng thay thế

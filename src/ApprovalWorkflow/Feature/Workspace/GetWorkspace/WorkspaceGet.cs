@@ -30,7 +30,7 @@ public class WorkspaceGet(
 ) : WorkspaceApi
 {
     [HttpGet("{workspaceId}")]
-    [ProducesResponseType<WorkspaceGetResult>(statusCode: StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<WorkspaceGetResult>>(statusCode: StatusCodes.Status200OK)]
     public async Task<IActionResult> HandleAsync([AsParameters] WorkspaceGetSubQuery req)
     {
         var result = await sender.Send(new WorkspaceGetQuery(

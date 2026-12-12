@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-ssr/
+.vite/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+*.local

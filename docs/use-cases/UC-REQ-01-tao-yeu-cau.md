@@ -25,8 +25,8 @@ Người dùng chọn hành động "Tạo yêu cầu".
 
 ## Luồng chính
 
-1. Người dùng chọn workspace.
-2. Người dùng chọn workflow thuộc workspace đó. ⚠️ *Xem OBS-REQ-02 — không có API liệt kê workflow.*
+1. Người dùng chọn workspace (từ `GET /api/v1/workspace`).
+2. Người dùng chọn workflow thuộc workspace đó (từ `GET /api/v1/workflow/{workspaceId}`). *Lưu ý: API trả về mọi trạng thái; chỉ workflow `Active` mới gửi duyệt được ở UC-REQ-02 — xem OBS-REQ-05.*
 3. Người dùng nhập **Tiêu đề** và **Mô tả**.
 4. Người dùng xác nhận tạo.
 5. Hệ thống kiểm tra người dùng là thành viên Active của workspace (BR-REQ-01).
@@ -62,6 +62,6 @@ Người dùng chọn hành động "Tạo yêu cầu".
 
 ## Vấn đề mở
 
-- **OBS-REQ-02** (🔴) — không có API để thực hiện bước 2.
+- **OBS-REQ-02** (✅ đã xử lý) — đã có `GET /api/v1/workflow/{workspaceId}`.
 - **OBS-REQ-05** — không kiểm tra trạng thái workflow khi tạo.
 - **OBS-REQ-14** — Mô tả bắt buộc hay tùy chọn?
