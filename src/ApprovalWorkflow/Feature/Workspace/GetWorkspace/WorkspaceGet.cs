@@ -1,5 +1,6 @@
 using System;
 using ApprovalWorkflow.Common.Api;
+using ApprovalWorkflow.Common.Exceptions;
 using ApprovalWorkflow.Common.Extensions;
 using ApprovalWorkflow.Infrastructure.Persistence;
 using MediatR;
@@ -30,8 +31,8 @@ public class WorkspaceGet(
 ) : WorkspaceApi
 {
     [HttpGet("{workspaceId}")]
-    [ProducesResponseType<WorkspaceGetResult>(statusCode: StatusCodes.Status200OK)]
-    public async Task<IActionResult> HandleAsync([AsParameters] WorkspaceGetSubQuery req)
+    [ProducesResponseType<ApiResponse<WorkspaceGetResult>>(statusCode: StatusCodes.Status200OK)]
+    public async Task<IActionResult> HandleAsync([FromRoute] WorkspaceGetSubQuery req)
     {
         var result = await sender.Send(new WorkspaceGetQuery(
             WorkspaceId: req.WorkspaceId,
@@ -54,11 +55,16 @@ public class Handler(
 {
     public async Task<WorkspaceGetResult> Handle(WorkspaceGetQuery req, CancellationToken ct)
     {
-        var wp = await dbContext.WorkSpaceMember.FirstOrDefaultAsync(
+        var wp = await dbContext.WorkSpaceMember
+            .Include(t => t.WorkSpace)
+            .FirstOrDefaultAsync(
             t => t.WorkSpaceId == req.WorkspaceId
             &&
             t.UserId == req.UserId
-            , ct);
+            , ct)
+            ?? throw new WorkspaceNotFoundException(
+                reason: "Workspace not found exception"
+            );
         
         var response = new WorkspaceGetResult(
             WorkspaceId: wp.WorkSpaceId,
