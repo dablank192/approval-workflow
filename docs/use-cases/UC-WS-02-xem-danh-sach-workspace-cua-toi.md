@@ -1,7 +1,7 @@
 # UC-WS-02 — Xem danh sách Workspace của tôi
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Đã chốt thông báo người dùng và luồng empty state.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -41,7 +41,8 @@ Không thay đổi dữ liệu.
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
+| E1 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
+| E2 | Lỗi hệ thống / mạng khi tải danh sách | — | 500 / Network error | Không thể tải danh sách workspace. Vui lòng thử lại. |
 
 ## Dữ liệu
 
@@ -50,6 +51,6 @@ Không thay đổi dữ liệu.
 - `roleInWorkspace`: `"O"` (Owner), `"A"` (Admin), hoặc `"M"` (Member).
 - Không có phân trang, không có sắp xếp cố định.
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
-*Không có vấn đề mở riêng.*
+- Luồng thay thế `A1` (empty state `[]`): Hiển thị trạng thái trống kèm nút/hướng dẫn tạo workspace đầu tiên (hoặc chờ được mời vào workspace).

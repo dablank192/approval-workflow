@@ -13,19 +13,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useClearClientSession } from '@/features/auth/hooks/useAuthSession';
 import { mapAuthUserError } from '@/lib/api-error';
+import { getInitials } from '@/lib/format';
 
 interface AccountMenuProps {
   user: CurrentUserGetResult;
-}
-
-function getInitials(displayName?: string | null, email?: string | null): string {
-  const source = (displayName ?? email ?? 'N').trim();
-  if (!source) return 'N';
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
 }
 
 export function AccountMenu({ user }: AccountMenuProps) {

@@ -1,7 +1,8 @@
 import * as React from 'react';
-import { CheckSquare, Home, Menu, User, X } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { Building2, CheckSquare, Home, Info, Menu, User, Users, X } from 'lucide-react';
+import { NavLink, useMatch } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { WorkspaceSwitcher } from '@/features/workspaces/components/WorkspaceSwitcher';
 import { cn } from '@/lib/utils';
 
 interface AppShellProps {
@@ -12,11 +13,14 @@ interface AppShellProps {
 
 const navItems = [
   { to: '/', label: 'Tổng quan', icon: Home, end: true },
+  { to: '/workspaces', label: 'Không gian làm việc', icon: Building2, end: true },
   { to: '/profile', label: 'Hồ sơ cá nhân', icon: User, end: false },
 ];
 
 export function AppShell({ title, accountMenu, children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const workspaceMatch = useMatch('/workspaces/:workspaceId/*');
+  const activeWorkspaceId = workspaceMatch?.params.workspaceId;
 
   React.useEffect(() => {
     if (!mobileOpen) return;
@@ -28,6 +32,14 @@ export function AppShell({ title, accountMenu, children }: AppShellProps) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileOpen]);
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    cn(
+      'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors duration-150',
+      isActive
+        ? 'bg-indigo-50 text-indigo-900'
+        : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900'
+    );
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
@@ -51,36 +63,51 @@ export function AppShell({ title, accountMenu, children }: AppShellProps) {
       </div>
 
       <div className="border-b border-slate-200 px-3 py-3">
-        <div className="rounded-md border border-dashed border-slate-300 bg-white/70 px-3 py-2 text-xs leading-4 text-slate-600">
-          <div className="font-medium text-slate-700">Không gian làm việc</div>
-          <div className="mt-0.5">Sẽ mở khi kích hoạt phân hệ Workspace.</div>
-        </div>
+        <WorkspaceSwitcher onNavigate={() => setMobileOpen(false)} />
       </div>
 
-      <nav aria-label="Điều hướng chính" className="flex-1 space-y-1 px-3 py-4">
-        <div className="px-2 pb-1.5 text-xs font-medium text-slate-500">Điều hướng</div>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
+      <nav aria-label="Điều hướng chính" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        <div className="space-y-1">
+          <div className="px-2 pb-1 text-xs font-medium text-slate-500">Điều hướng</div>
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={() => setMobileOpen(false)}
+                className={navLinkClass}
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </div>
+
+        {activeWorkspaceId && (
+          <div className="space-y-1">
+            <div className="px-2 pb-1 text-xs font-medium text-slate-500">Trong workspace</div>
             <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
+              to={`/workspaces/${activeWorkspaceId}`}
+              end
               onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors duration-150',
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-900'
-                    : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900'
-                )
-              }
+              className={navLinkClass}
             >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">{item.label}</span>
+              <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Thông tin chung</span>
             </NavLink>
-          );
-        })}
+            <NavLink
+              to={`/workspaces/${activeWorkspaceId}/members`}
+              onClick={() => setMobileOpen(false)}
+              className={navLinkClass}
+            >
+              <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Thành viên</span>
+            </NavLink>
+          </div>
+        )}
       </nav>
     </div>
   );
@@ -106,7 +133,7 @@ export function AppShell({ title, accountMenu, children }: AppShellProps) {
 
       <div className="md:pl-60">
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex min-w-0 items-center gap-3">
             <Button
               type="button"
               variant="ghost"
@@ -117,7 +144,9 @@ export function AppShell({ title, accountMenu, children }: AppShellProps) {
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <span className="truncate text-sm font-semibold text-slate-900">{title}</span>
+            <span className="truncate text-sm font-semibold text-slate-900" title={title}>
+              {title}
+            </span>
           </div>
           <div className="shrink-0">{accountMenu}</div>
         </header>

@@ -1,10 +1,8 @@
 # BR-WS — Business Rules: Quản lý Không gian làm việc (Workspace)
 
-> [!WARNING]
-> **Trạng thái: DRAFT — reverse-engineered from backend.**
-> Tài liệu này được trích xuất từ mã nguồn backend (`main` commit `b1c99ab`, branch `docs/ba-reverse-engineering`), **chưa phải** nguồn sự thật nghiệp vụ.
-> Human owner phải duyệt / sửa từng rule. Mọi rule bị owner bác bỏ sẽ trở thành **Alignment Issue** với backend.
-> Các hành vi đáng ngờ của backend **không** được ghi thành rule — xem mục [Backend Observations](#6-backend-observations).
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0 — nguồn sự thật nghiệp vụ cho Phase 1).**
+> Đã được human owner duyệt theo hiện trạng backend (`branch docs/ba-reverse-engineering` sau bản sửa `WorkspaceGet.cs`). Toàn bộ `BR-WS-*`, `OBS-WS-*` và thông báo người dùng đã được chốt hướng xử lý.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -59,7 +57,7 @@ Dẫn chứng: [WorkSpaceMember.cs](../../src/ApprovalWorkflow/Infrastructure/Pe
 | BR-WS-04 | Chỉ thành viên **Active** có vai trò **Owner (`O`)** hoặc **Admin (`A`)** của workspace mới được thêm thành viên mới vào workspace đó. | UC-WS-04 | Code | [MemberAdd.cs#L69-L83](../../src/ApprovalWorkflow/Feature/Workspace/AddMembers/MemberAdd.cs#L69-L83) |
 | BR-WS-05 | Khi thêm thành viên mới, chỉ được phép gán vai trò **Admin (`A`)** hoặc **Member (`M`)**; không được gán vai trò Owner (`O`). | UC-WS-04 | Code | [MemberAdd.cs#L64-L67](../../src/ApprovalWorkflow/Feature/Workspace/AddMembers/MemberAdd.cs#L64-L67) |
 | BR-WS-06 | Không thể thêm người dùng đã có bản ghi thành viên trong cùng workspace (ràng buộc unique `(WorkSpaceId, UserId)`). | UC-WS-04 | Code | [MemberAdd.cs#L91-L99](../../src/ApprovalWorkflow/Feature/Workspace/AddMembers/MemberAdd.cs#L91-L99), [WorkSpaceMemberConfig.cs](../../src/ApprovalWorkflow/Infrastructure/Persistence/Configuration/WorkSpaceMemberConfig.cs) |
-| BR-WS-07 | Chỉ thành viên **Active** (mọi vai trò) của workspace mới được xem danh sách thành viên của workspace đó. | UC-WS-05 | Code | [GetAllMember.cs#L60-L68](../../src/ApprovalWorkflow/Feature/Workspace/GetAllMember/GetAllMember.cs#L60-L68) |
+| BR-WS-08 | Chấp nhận map lỗi cho module Workspace theo cặp `(HTTP status, detail)` (tương tự Auth + User) khi một mã lỗi `404 · "User Not Found"` dùng chung cho nhiều điều kiện (`OBS-WS-05`). | UC-WS-04, UC-WS-05 | Chốt Gate 0 | — |
 
 ---
 
@@ -72,21 +70,21 @@ Dẫn chứng: [WorkSpaceMember.cs](../../src/ApprovalWorkflow/Infrastructure/Pe
 
 ---
 
-## 5. Backend Observations
+## 5. Backend Observations (Đã chốt tại Gate 0)
 
-> [!IMPORTANT]
-> Đây là các hành vi backend **đáng ngờ, thiếu, hoặc chưa rõ ý đồ**. Chúng **không** phải business rule.
+> [!NOTE]
+> Các mục dưới đây đã được human owner rà soát và chốt hướng xử lý tại Gate 0.
 
-| ID | Mức | Quan sát | Ảnh hưởng tới Frontend | Câu hỏi cho owner |
-|---|---|---|---|---|
-| OBS-WS-01 | 🔴 Cao | **`GET /api/v1/workspace/{workspaceId}` ([WorkspaceGet.cs](../../src/ApprovalWorkflow/Feature/Workspace/GetWorkspace/WorkspaceGet.cs#L57-L69)) lỗi nghiêm trọng:**<br>1. Không `.Include(t => t.WorkSpace)` khi query `WorkSpaceMember` → `wp.WorkSpace` có thể `null`.<br>2. Không kiểm tra `wp == null` (nếu user không phải member hoặc workspace không tồn tại) → ném `NullReferenceException` → **HTTP 500**.<br>3. Không lọc `Status == MemberStatus.Active`. | Màn hình chi tiết workspace (UC-WS-03) **không an toàn để tích hợp** cho tới khi backend sửa null-check/Include. | Backend có sửa `WorkspaceGet.cs` và bổ sung test cho endpoint này không? |
-| OBS-WS-02 | ✅ Đã xử lý | **Đã bổ sung `ApiResponse<...>` vào `[ProducesResponseType]`** ở cả `WorkspaceGet` ([WorkspaceGet.cs#L33](../../src/ApprovalWorkflow/Feature/Workspace/GetWorkspace/WorkspaceGet.cs#L33)) và `GetAllMember` ([GetAllMember.cs#L36](../../src/ApprovalWorkflow/Feature/Workspace/GetAllMember/GetAllMember.cs#L36)). | OpenAPI schema của module Workspace đã khớp wrapper `ApiResponse<T>` để Orval sinh kiểu chuẩn. | — |
-| OBS-WS-03 | 🟠 TB | **`GET /api/v1/workspace/members` chỉ trả `userId`, không có `displayName` hay `email`** (kèm theo `OBS-REQ-03` & `OBS-USER-05`). | Thành viên `Member` xem danh sách thành viên chỉ thấy danh sách UUID. `Owner`/`Admin` phải gọi N+1 request sang `/user/lookup`. | Bổ sung `displayName` (và `email`) vào `GetAllMemberResult`? |
-| OBS-WS-04 | 🟠 TB | Trong `GetAllMember.cs`, tham số query `roles` được khai báo trong `GetAllMemberSubQuery` nhưng **hoàn toàn bị bỏ qua** trong handler. | OpenAPI lộ filter `roles` nhưng truyền vào không có tác dụng lọc. | Triển khai lọc theo `roles` hay xóa khỏi query? |
-| OBS-WS-05 | 🟠 TB | Trong `MemberAdd.cs`, cả 2 lỗi: (a) người gọi không phải Owner/Admin Active của workspace và (b) `newMemberId` không tồn tại đều ném chung `UserNotFoundException` (`404 · "User Not Found"`). Trong `GetAllMember.cs`, người gọi không phải Active member cũng ném `UserNotFoundException` (`404`, reason ghi nhầm *"User is not the owner of this workspace"*). | Không phân biệt được lỗi không có quyền (`403`) với lỗi user không tồn tại (`404`). | Tách exception phân quyền (`403`) khỏi `UserNotFoundException` (`404`)? |
-| OBS-WS-06 | 🟡 Thấp | `WorkspaceCreate`: tên workspace > 200 ký tự không validate → lỗi DB → **HTTP 500**; không giới hạn tạo nhiều workspace trùng tên. | Tên dài gây lỗi 500. | Validate độ dài và/hoặc kiểm tra trùng tên? |
-| OBS-WS-07 | ❓ Nghiệp vụ | `MemberStatus.Inactive` được định nghĩa và kiểm tra khắp các module, nhưng **không có endpoint nào** xóa, vô hiệu hóa, kích hoạt lại, hay đổi vai trò thành viên. | Hiện không có UI quản lý/vô hiệu hóa thành viên sau khi đã thêm. | Có bổ sung endpoint quản lý thành viên sau này không? |
-| OBS-WS-08 | ℹ️ Thông tin | Integration tests có happy path cho 4 endpoint (`CreateWorkspaceTest`, `GetMyWorkspace`, `MemberAddTest`, `GetAllMemberTest`), **chưa có test cho `WorkspaceGet`**. | `WorkspaceGet` chưa từng được test kiểm chứng. | — |
+| ID | Mức | Quan sát | Quyết định Gate 0 & Ảnh hưởng tới Frontend |
+|---|---|---|---|
+| OBS-WS-01 | ✅ Đã sửa chính | `GET /api/v1/workspace/{workspaceId}` ([WorkspaceGet.cs](../../src/ApprovalWorkflow/Feature/Workspace/GetWorkspace/WorkspaceGet.cs#L58-L70)): Backend đã bổ sung `.Include(t => t.WorkSpace)` và `?? throw new WorkspaceNotFoundException(...)` (`404 · "Workspace not found"`). *(Ghi chú: điều kiện `t.Status == MemberStatus.Active` vẫn chưa lọc trong query — hiện chưa ảnh hưởng thực tế do chưa có API chuyển `Inactive` theo OBS-WS-07).* | Đã mở khóa `UC-WS-03`. FE xử lý happy path `200 OK` và map `404 · "Workspace not found"`. |
+| OBS-WS-02 | ✅ Đã xử lý | Đã bổ sung `ApiResponse<...>` vào `[ProducesResponseType]` ở cả `WorkspaceGet` ([WorkspaceGet.cs#L33](../../src/ApprovalWorkflow/Feature/Workspace/GetWorkspace/WorkspaceGet.cs#L33)) và `GetAllMember` ([GetAllMember.cs#L36](../../src/ApprovalWorkflow/Feature/Workspace/GetAllMember/GetAllMember.cs#L36)). | OpenAPI schema của module Workspace đã khớp wrapper `ApiResponse<T>` để Orval sinh kiểu chuẩn. |
+| OBS-WS-03 | ✅ Đã chốt (Giữ BE) | `GET /api/v1/workspace/members` chỉ trả `userId`, không có `displayName` hay `email` (kèm `OBS-REQ-03` & `OBS-USER-05`). | Giữ nguyên hiện trạng BE: FE hiển thị `userId` (kèm rút gọn/sao chép) theo contract hiện có; chỉ hỗ trợ tra cứu bổ sung từng tài khoản khi Owner/Admin dùng `UC-USER-02` lúc thêm thành viên. |
+| OBS-WS-04 | ✅ Đã chốt (Giữ BE) | Trong `GetAllMember.cs`, tham số query `roles` được khai báo trong `GetAllMemberSubQuery` nhưng bị bỏ qua trong handler. | Giữ nguyên hiện trạng BE: FE không gửi bộ lọc server `roles`; nếu cần lọc trên UI thì lọc client-side trên danh sách đã tải. |
+| OBS-WS-05 | ✅ Đã chốt (Giữ BE) | `MemberAdd.cs` và `GetAllMember.cs` đều ném `UserNotFoundException` (`404 · "User Not Found"`) cho cả thiếu quyền lẫn không tìm thấy user. | Giữ nguyên hiện trạng BE: FE map `(404, "User Not Found")` sang thông báo an toàn theo ngữ cảnh từng màn hình. |
+| OBS-WS-06 | ✅ Đã chốt (Giữ BE) | `WorkspaceCreate`: tên workspace > 200 ký tự chưa validate trước khi xuống DB (gây `500`); cho phép trùng tên. | Giữ nguyên hiện trạng BE: FE giữ hỗ trợ UX giới hạn nhập 200 ký tự nhưng vẫn map `500 · "Unknown System Error"` an toàn; cho phép trùng tên workspace. |
+| OBS-WS-07 | ✅ Đã chốt (Giữ BE) | Chưa có endpoint xóa, vô hiệu hóa, kích hoạt lại, hay đổi vai trò thành viên (`MemberStatus.Inactive` chưa có API chuyển). | Phạm vi Workspace hiện tại chỉ gồm tạo/xem workspace, xem danh sách thành viên và thêm thành viên mới. |
+| OBS-WS-08 | ℹ️ Ghi nhận | Integration tests có happy path cho 4 endpoint (`CreateWorkspaceTest`, `GetMyWorkspace`, `MemberAddTest`, `GetAllMemberTest`), chưa có test cho `WorkspaceGet`. | FE tự cover `WorkspaceGet` trong unit/component/E2E test khi triển khai `UC-WS-03`. |
 
 ---
 

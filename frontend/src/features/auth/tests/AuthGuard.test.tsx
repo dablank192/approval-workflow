@@ -55,16 +55,18 @@ describe('AuthGuard, Logout & AppRoutes (UC-USER-01 & UC-AUTH-03)', () => {
 
   it('allows retrying on 500 error and loads user session', async () => {
     const user = userEvent.setup();
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ status: 500, detail: 'Unknown System Error' }), {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' },
-        })
-      )
-      .mockResolvedValueOnce(
-        new Response(
+    let userMeAttempts = 0;
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/api/v1/user/me')) {
+        userMeAttempts += 1;
+        if (userMeAttempts === 1) {
+          return new Response(JSON.stringify({ status: 500, detail: 'Unknown System Error' }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        return new Response(
           JSON.stringify({
             data: {
               id: '22222222-2222-2222-2222-222222222222',
@@ -74,8 +76,16 @@ describe('AuthGuard, Logout & AppRoutes (UC-USER-01 & UC-AUTH-03)', () => {
             message: 'success',
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
+        );
+      }
+      if (url.endsWith('/api/v1/workspace')) {
+        return new Response(JSON.stringify({ data: [], message: 'success' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('', { status: 404 });
+    });
 
     renderApp(['/']);
 
@@ -90,7 +100,8 @@ describe('AuthGuard, Logout & AppRoutes (UC-USER-01 & UC-AUTH-03)', () => {
     await waitFor(() => {
       expect(screen.getByText('Xin chào, Trần Thị B')).toBeInTheDocument();
     });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(userMeAttempts).toBe(2);
+    expect(fetchMock).toHaveBeenCalled();
   });
 
   it('logs out via LogoutButton and returns to /login', async () => {

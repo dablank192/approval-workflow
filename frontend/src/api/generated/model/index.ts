@@ -165,4 +165,3 @@ export * from './workspaceGetResultCreatedBy';
 export * from './workspaceGetResultName';
 export * from './workspaceGetResultUpdatedAt';
 export * from './workspaceGetResultWorkspaceId';
-export * from './workspaceGetSubQuery';

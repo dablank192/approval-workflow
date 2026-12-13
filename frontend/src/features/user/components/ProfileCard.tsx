@@ -1,7 +1,5 @@
-import * as React from 'react';
-import { Check, Copy } from 'lucide-react';
 import type { CurrentUserGetResult } from '@/api/generated/model';
-import { Button } from '@/components/ui/button';
+import { CopyButton } from '@/components/common/CopyButton';
 import {
   Card,
   CardContent,
@@ -11,39 +9,17 @@ import {
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { LogoutButton } from '@/features/auth/components/LogoutButton';
+import { getInitials } from '@/lib/format';
 
 interface ProfileCardProps {
   user: CurrentUserGetResult;
 }
 
-function getInitials(displayName?: string | null, email?: string | null): string {
-  const source = (displayName ?? email ?? 'N').trim();
-  if (!source) return 'N';
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
-}
-
 export function ProfileCard({ user }: ProfileCardProps) {
-  const [copied, setCopied] = React.useState(false);
-
   const displayName = user.displayName?.trim() || '—';
   const email = user.email?.trim() || '—';
   const userId = user.id?.trim() || '—';
   const initials = getInitials(user.displayName, user.email);
-
-  const handleCopyId = async () => {
-    if (!user.id || !navigator.clipboard) return;
-    try {
-      await navigator.clipboard.writeText(user.id);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -89,26 +65,7 @@ export function ProfileCard({ user }: ProfileCardProps) {
                 <span className="break-all font-mono text-sm tabular-nums text-slate-800">
                   {userId}
                 </span>
-                {user.id && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void handleCopyId()}
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                        <span>Đã sao chép</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Sao chép ID</span>
-                      </>
-                    )}
-                  </Button>
-                )}
+                {user.id && <CopyButton value={user.id} idleLabel="Sao chép ID" ariaLabel="Sao chép ID" />}
               </dd>
             </div>
           </dl>
@@ -117,7 +74,7 @@ export function ProfileCard({ user }: ProfileCardProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Phiên đăng nhập</CardTitle>
+          <CardTitle as="h2" className="text-base">Phiên đăng nhập</CardTitle>
           <CardDescription>
             Phiên làm việc có hiệu lực tối đa 30 phút kể từ lần đăng nhập gần nhất.
           </CardDescription>

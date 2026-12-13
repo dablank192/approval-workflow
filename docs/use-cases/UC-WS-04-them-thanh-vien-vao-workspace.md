@@ -1,7 +1,7 @@
 # UC-WS-04 — Thêm thành viên vào Workspace
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Đã chốt thông báo người dùng và giữ nguyên hiện trạng `OBS-WS-05`, `OBS-WS-07`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -46,12 +46,12 @@ Owner/Admin chọn "Thêm thành viên" trong workspace.
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Vai trò không phải `A` hoặc `M` (vd truyền `O` hoặc chuỗi khác) | 4 | 403 · `Invalid Roles Assignment` | TBD |
-| E2 | Người thao tác không thuộc workspace, Inactive, hoặc chỉ có vai trò `Member` | 5 | 404 · `User Not Found` (xem OBS-WS-05) | TBD |
-| E3 | `newMemberId` không tồn tại | 6 | 404 · `User Not Found` (trùng E2 — xem OBS-WS-05) | TBD |
-| E4 | Người dùng đã thuộc workspace | 7 | 403 · `Member already exised` | TBD |
-| E5 | Thiếu dữ liệu bắt buộc | 3 | 400 · ValidationProblemDetails *(Suy luận)* | TBD |
-| E6 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
+| E1 | Vai trò không phải `A` hoặc `M` (vd truyền `O` hoặc chuỗi khác) | 4 | 403 · `Invalid Roles Assignment` | Vai trò không hợp lệ. Chỉ có thể gán quyền Quản trị viên (Admin) hoặc Thành viên (Member). |
+| E2 | Người thao tác không thuộc workspace, Inactive, hoặc chỉ có vai trò `Member` | 5 | 404 · `User Not Found` (xem OBS-WS-05) | Không tìm thấy người dùng hoặc bạn không có quyền thêm thành viên vào workspace này. |
+| E3 | `newMemberId` không tồn tại | 6 | 404 · `User Not Found` (trùng E2 — xem OBS-WS-05) | Không tìm thấy người dùng hoặc bạn không có quyền thêm thành viên vào workspace này. |
+| E4 | Người dùng đã thuộc workspace | 7 | 403 · `Member already exised` | Người dùng này đã là thành viên của workspace. |
+| E5 | Thiếu dữ liệu bắt buộc | 3 | 400 · ValidationProblemDetails *(Suy luận)* | Thông tin thành viên không hợp lệ. Vui lòng kiểm tra lại. |
+| E6 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 
 ## Dữ liệu
 
@@ -59,7 +59,8 @@ Owner/Admin chọn "Thêm thành viên" trong workspace.
 
 **Đầu ra:** `{ data: { userId }, message: "Member added successfully" }`
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
-- **OBS-WS-05** — E2 (thiếu quyền) và E3 (user không tồn tại) trả cùng HTTP `404` và `detail`.
-- **OBS-WS-07** — chưa có endpoint xóa / vô hiệu hóa / đổi vai trò thành viên sau khi thêm.
+- Thông báo thành công (`201`): `"Đã thêm thành viên vào workspace."`
+- **OBS-WS-05** (✅) — giữ nguyên hiện trạng BE; FE map `(404, "User Not Found")` sang thông báo gộp cho `E2` & `E3`.
+- **OBS-WS-07** (✅) — giữ nguyên phạm vi hiện tại chưa có thao tác xóa / vô hiệu hóa / đổi vai trò thành viên sau khi thêm.

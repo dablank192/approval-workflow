@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, mapAuthUserError, parseApiErrorResponse } from '@/lib/api-error';
+import {
+  ApiError,
+  mapAuthUserError,
+  mapWorkspaceError,
+  parseApiErrorResponse,
+} from '@/lib/api-error';
 
 describe('parseApiErrorResponse', () => {
   it('parses ProblemDetails JSON body', async () => {
@@ -74,6 +79,69 @@ describe('mapAuthUserError', () => {
     ).toBe('Bạn không có quyền tra cứu thành viên trong không gian làm việc này.');
 
     expect(mapAuthUserError('userLookup', new ApiError({ status: 401, detail: null }))).toBe(
+      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+    );
+  });
+});
+
+describe('mapWorkspaceError', () => {
+  it('maps workspaceCreate and workspaceList errors', () => {
+    expect(mapWorkspaceError('workspaceCreate', new ApiError({ status: 400, detail: null }))).toBe(
+      'Vui lòng nhập tên workspace.'
+    );
+    expect(
+      mapWorkspaceError(
+        'workspaceCreate',
+        new ApiError({ status: 500, detail: 'Unknown System Error' })
+      )
+    ).toBe('Không thể tạo workspace lúc này. Vui lòng thử lại sau.');
+    expect(
+      mapWorkspaceError(
+        'workspaceList',
+        new ApiError({ status: 500, detail: 'Unknown System Error' })
+      )
+    ).toBe('Không thể tải danh sách workspace. Vui lòng thử lại.');
+  });
+
+  it('maps workspaceDetail and workspaceMembers errors', () => {
+    expect(
+      mapWorkspaceError(
+        'workspaceDetail',
+        new ApiError({ status: 404, detail: 'Workspace not found' })
+      )
+    ).toBe('Không tìm thấy workspace hoặc bạn không có quyền truy cập.');
+
+    expect(
+      mapWorkspaceError(
+        'workspaceMembers',
+        new ApiError({ status: 404, detail: 'User Not Found' })
+      )
+    ).toBe('Không tìm thấy workspace hoặc bạn không còn quyền xem danh sách thành viên.');
+  });
+
+  it('maps memberAdd errors including backend typo "Member already exised"', () => {
+    expect(
+      mapWorkspaceError(
+        'memberAdd',
+        new ApiError({ status: 403, detail: 'Invalid Roles Assignment' })
+      )
+    ).toBe(
+      'Vai trò không hợp lệ. Chỉ có thể gán quyền Quản trị viên (Admin) hoặc Thành viên (Member).'
+    );
+
+    expect(
+      mapWorkspaceError('memberAdd', new ApiError({ status: 403, detail: 'Member already exised' }))
+    ).toBe('Người dùng này đã là thành viên của workspace.');
+
+    expect(
+      mapWorkspaceError('memberAdd', new ApiError({ status: 404, detail: 'User Not Found' }))
+    ).toBe('Không tìm thấy người dùng hoặc bạn không có quyền thêm thành viên vào workspace này.');
+
+    expect(mapWorkspaceError('memberAdd', new ApiError({ status: 400, detail: null }))).toBe(
+      'Thông tin thành viên không hợp lệ. Vui lòng kiểm tra lại.'
+    );
+
+    expect(mapWorkspaceError('memberAdd', new ApiError({ status: 401, detail: null }))).toBe(
       'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
     );
   });

@@ -20,8 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ApiResponseOfWorkspaceGetResult,
-  WorkspaceGetSubQuery
+  ApiResponseOfWorkspaceGetResult
 } from '.././model';
 
 import { customFetch } from '../../http-client';
@@ -39,16 +38,14 @@ export const getGetApiV1WorkspaceWorkspaceIdUrl = (workspaceId: string,) => {
   return `/api/v1/workspace/${workspaceId}`
 }
 
-export const getApiV1WorkspaceWorkspaceId = async (workspaceId: string,
-    workspaceGetSubQuery: WorkspaceGetSubQuery, options?: RequestInit): Promise<ApiResponseOfWorkspaceGetResult> => {
+export const getApiV1WorkspaceWorkspaceId = async (workspaceId: string, options?: RequestInit): Promise<ApiResponseOfWorkspaceGetResult> => {
   
   return customFetch<ApiResponseOfWorkspaceGetResult>(getGetApiV1WorkspaceWorkspaceIdUrl(workspaceId),
   {      
     ...options,
-    method: 'GET',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      workspaceGetSubQuery,)
+    method: 'GET'
+    
+    
   }
 );}
 
@@ -56,25 +53,23 @@ export const getApiV1WorkspaceWorkspaceId = async (workspaceId: string,
 
 
 
-export const getGetApiV1WorkspaceWorkspaceIdQueryKey = (workspaceId?: string,
-    workspaceGetSubQuery?: WorkspaceGetSubQuery,) => {
+export const getGetApiV1WorkspaceWorkspaceIdQueryKey = (workspaceId?: string,) => {
     return [
-    `/api/v1/workspace/${workspaceId}`, workspaceGetSubQuery
+    `/api/v1/workspace/${workspaceId}`
     ] as const;
     }
 
     
-export const getGetApiV1WorkspaceWorkspaceIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError = unknown>(workspaceId: string,
-    workspaceGetSubQuery: WorkspaceGetSubQuery, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetApiV1WorkspaceWorkspaceIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError = unknown>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetApiV1WorkspaceWorkspaceIdQueryKey(workspaceId,workspaceGetSubQuery);
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV1WorkspaceWorkspaceIdQueryKey(workspaceId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>> = () => getApiV1WorkspaceWorkspaceId(workspaceId,workspaceGetSubQuery, requestOptions);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>> = () => getApiV1WorkspaceWorkspaceId(workspaceId, requestOptions);
 
       
 
@@ -88,8 +83,7 @@ export type GetApiV1WorkspaceWorkspaceIdQueryError = unknown
 
 
 export function useGetApiV1WorkspaceWorkspaceId<TData = Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError = unknown>(
- workspaceId: string,
-    workspaceGetSubQuery: WorkspaceGetSubQuery, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>,
           TError,
@@ -99,8 +93,7 @@ export function useGetApiV1WorkspaceWorkspaceId<TData = Awaited<ReturnType<typeo
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetApiV1WorkspaceWorkspaceId<TData = Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError = unknown>(
- workspaceId: string,
-    workspaceGetSubQuery: WorkspaceGetSubQuery, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>,
           TError,
@@ -110,18 +103,16 @@ export function useGetApiV1WorkspaceWorkspaceId<TData = Awaited<ReturnType<typeo
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetApiV1WorkspaceWorkspaceId<TData = Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError = unknown>(
- workspaceId: string,
-    workspaceGetSubQuery: WorkspaceGetSubQuery, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
 export function useGetApiV1WorkspaceWorkspaceId<TData = Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError = unknown>(
- workspaceId: string,
-    workspaceGetSubQuery: WorkspaceGetSubQuery, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV1WorkspaceWorkspaceId>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiV1WorkspaceWorkspaceIdQueryOptions(workspaceId,workspaceGetSubQuery,options)
+  const queryOptions = getGetApiV1WorkspaceWorkspaceIdQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

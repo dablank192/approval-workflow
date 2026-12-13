@@ -1,7 +1,7 @@
 # UC-WS-03 — Xem chi tiết Workspace
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Backend đã sửa `OBS-WS-01` (bổ sung `.Include` và `WorkspaceNotFoundException` `404`), đã chốt thông báo người dùng.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -40,11 +40,8 @@ Không thay đổi dữ liệu.
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Workspace không tồn tại hoặc người dùng không phải thành viên | 2 | 500 · `Unknown System Error` (do lỗi `NullReferenceException` — xem OBS-WS-01) | TBD |
-| E2 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
-
-> [!CAUTION]
-> Backend hiện **thiếu `.Include(t => t.WorkSpace)`** và **thiếu kiểm tra `null`** (`OBS-WS-01`). Use case này **không an toàn để tích hợp** trước khi backend khắc phục.
+| E1 | Workspace không tồn tại hoặc người dùng không phải thành viên | 2 | 404 · `Workspace not found` | Không tìm thấy workspace hoặc bạn không có quyền truy cập. |
+| E2 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 
 ## Dữ liệu
 
@@ -52,8 +49,8 @@ Không thay đổi dữ liệu.
 
 **Đầu ra:** `{ data: { workspaceId, name, createdBy, createdAt, updatedAt }, message: "success" }`
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
-- **OBS-WS-01** (🔴) — lỗi `Include` + `null` check + không lọc `Active`.
+- **OBS-WS-01** (✅ Đã sửa chính) — Backend đã thêm `.Include(t => t.WorkSpace)` và `WorkspaceNotFoundException` (`404 · "Workspace not found"`). Còn lưu ý nhỏ chưa lọc `t.Status == MemberStatus.Active` trong query (chưa phát sinh lỗi thực tế vì chưa có API chuyển `Inactive`).
 - **OBS-WS-02** (✅ đã xử lý) — đã bổ sung `ApiResponse<WorkspaceGetResult>` vào `[ProducesResponseType]`.
-- **OBS-WS-08** — chưa có integration test.
+- **OBS-WS-08** (ℹ️) — chưa có backend integration test cho `WorkspaceGet`; frontend sẽ bổ sung unit/component/E2E test.

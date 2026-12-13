@@ -23,12 +23,22 @@ export class ApiError extends Error {
 
 export type AuthUserErrorContext = 'register' | 'login' | 'logout' | 'userMe' | 'userLookup';
 
+export type WorkspaceErrorContext =
+  | 'workspaceCreate'
+  | 'workspaceList'
+  | 'workspaceDetail'
+  | 'workspaceMembers'
+  | 'memberAdd';
+
 const DETAIL_INVALID_USER_LOOKUP = 'Invalid User Lookup';
 const DETAIL_WORKSPACE_NOT_FOUND = 'Workspace not found';
 const DETAIL_USER_NOT_IN_WORKSPACE = 'User not belong in the Workspace';
 const DETAIL_USER_NOT_FOUND = 'User Not Found';
 const DETAIL_DUPLICATE_EMAIL = 'Email is invalid or duplicate';
 const DETAIL_INVALID_CREDENTIAL = 'Invalid Username or Password';
+const DETAIL_INVALID_ROLES_ASSIGNMENT = 'Invalid Roles Assignment';
+const DETAIL_MEMBER_ALREADY_EXISED = 'Member already exised';
+const DETAIL_MEMBER_ALREADY_EXISTED = 'Member already existed';
 
 /**
  * Parses an HTTP error response body (ProblemDetails / ValidationProblemDetails) into ApiError.
@@ -122,5 +132,64 @@ export function mapAuthUserError(context: AuthUserErrorContext, error: unknown):
         return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
       }
       return 'Không thể tra cứu người dùng lúc này. Vui lòng thử lại.';
+  }
+}
+
+/**
+ * Maps backend (HTTP status, ProblemDetails.detail) to approved Gate 0/1 Vietnamese Workspace BA messages.
+ */
+export function mapWorkspaceError(context: WorkspaceErrorContext, error: unknown): string {
+  if (!(error instanceof ApiError)) {
+    if (context === 'workspaceList') {
+      return 'Không thể tải danh sách workspace. Vui lòng thử lại.';
+    }
+    return 'Đã xảy ra lỗi kết nối. Vui lòng thử lại sau.';
+  }
+
+  const { status, detail } = error;
+
+  if (status === 401) {
+    return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+  }
+
+  switch (context) {
+    case 'workspaceCreate':
+      if (status === 400) {
+        return 'Vui lòng nhập tên workspace.';
+      }
+      return 'Không thể tạo workspace lúc này. Vui lòng thử lại sau.';
+
+    case 'workspaceList':
+      return 'Không thể tải danh sách workspace. Vui lòng thử lại.';
+
+    case 'workspaceDetail':
+      if (status === 404 && (detail === DETAIL_WORKSPACE_NOT_FOUND || detail === null)) {
+        return 'Không tìm thấy workspace hoặc bạn không có quyền truy cập.';
+      }
+      return 'Không thể tải thông tin workspace. Vui lòng thử lại.';
+
+    case 'workspaceMembers':
+      if (status === 404 && (detail === DETAIL_USER_NOT_FOUND || detail === null)) {
+        return 'Không tìm thấy workspace hoặc bạn không còn quyền xem danh sách thành viên.';
+      }
+      return 'Không thể tải danh sách thành viên. Vui lòng thử lại.';
+
+    case 'memberAdd':
+      if (status === 403 && detail === DETAIL_INVALID_ROLES_ASSIGNMENT) {
+        return 'Vai trò không hợp lệ. Chỉ có thể gán quyền Quản trị viên (Admin) hoặc Thành viên (Member).';
+      }
+      if (
+        status === 403 &&
+        (detail === DETAIL_MEMBER_ALREADY_EXISED || detail === DETAIL_MEMBER_ALREADY_EXISTED)
+      ) {
+        return 'Người dùng này đã là thành viên của workspace.';
+      }
+      if (status === 404 && (detail === DETAIL_USER_NOT_FOUND || detail === null)) {
+        return 'Không tìm thấy người dùng hoặc bạn không có quyền thêm thành viên vào workspace này.';
+      }
+      if (status === 400) {
+        return 'Thông tin thành viên không hợp lệ. Vui lòng kiểm tra lại.';
+      }
+      return 'Không thể thêm thành viên lúc này. Vui lòng thử lại sau.';
   }
 }

@@ -1,7 +1,7 @@
 # UC-WS-05 — Xem danh sách thành viên Workspace
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Đã chốt thông báo người dùng và giữ nguyên hiện trạng `OBS-WS-03`, `OBS-WS-04`, `OBS-WS-05`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -40,8 +40,8 @@ Không thay đổi dữ liệu.
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Người dùng không phải thành viên Active của workspace (hoặc workspace không tồn tại) | 2 | 404 · `User Not Found` (xem OBS-WS-05) | TBD |
-| E2 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
+| E1 | Người dùng không phải thành viên Active của workspace (hoặc workspace không tồn tại) | 2 | 404 · `User Not Found` (xem OBS-WS-05) | Không tìm thấy workspace hoặc bạn không còn quyền xem danh sách thành viên. |
+| E2 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 
 ## Dữ liệu
 
@@ -53,9 +53,9 @@ Không thay đổi dữ liệu.
 - `status`: `0` (Active) | `1` (Inactive).
 - Không trả `displayName` / `email` (xem OBS-WS-03).
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
 - **OBS-WS-02** (✅ đã xử lý) — đã bổ sung `ApiResponse<List<GetAllMemberResult>>` vào `[ProducesResponseType]`.
-- **OBS-WS-03** — không có `displayName`/`email` trong response (tác động mạnh tới màn hình chọn Approver ở `UC-WF-02`).
-- **OBS-WS-04** — query param `roles` không có tác dụng lọc.
-- **OBS-WS-05** — trả 404 `User Not Found` thay vì 403 khi không thuộc workspace.
+- **OBS-WS-03** (✅) — giữ nguyên hiện trạng BE chỉ trả `userId`; FE hiển thị `userId` (có thể rút gọn/sao chép) đúng theo contract.
+- **OBS-WS-04** (✅) — giữ nguyên hiện trạng BE bỏ qua query `roles`; FE không dùng filter server theo `roles` (có thể lọc client-side nếu cần).
+- **OBS-WS-05** (✅) — giữ nguyên hiện trạng BE trả `404 · "User Not Found"`; FE map sang thông báo E1 đã chốt.

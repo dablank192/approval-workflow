@@ -1,7 +1,7 @@
 # UC-WS-01 — Tạo Workspace
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Đã chốt thông báo người dùng và giữ nguyên hiện trạng `OBS-WS-06`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -42,9 +42,9 @@ Người dùng chọn hành động "Tạo Workspace mới".
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Thiếu `workspaceName` | 2 | 400 · ValidationProblemDetails *(Suy luận)* | TBD |
-| E2 | `workspaceName` > 200 ký tự | 3 | 500 · `Unknown System Error` (xem OBS-WS-06) | TBD |
-| E3 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
+| E1 | Thiếu `workspaceName` | 2 | 400 · ValidationProblemDetails *(Suy luận)* | Vui lòng nhập tên workspace. |
+| E2 | `workspaceName` > 200 ký tự | 3 | 500 · `Unknown System Error` (xem OBS-WS-06) | Không thể tạo workspace lúc này. Vui lòng thử lại sau. |
+| E3 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 
 ## Dữ liệu
 
@@ -52,6 +52,7 @@ Người dùng chọn hành động "Tạo Workspace mới".
 
 **Đầu ra:** `{ data: { workspaceId }, message: "Workspace created successfully" }`
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
-- **OBS-WS-06** — không validate độ dài > 200 ký tự và cho phép tạo trùng tên workspace.
+- Thông báo thành công (`201`): `"Tạo workspace thành công."`
+- **OBS-WS-06** (✅) — giữ nguyên BE; FE hỗ trợ UX tối đa 200 ký tự, cho phép tạo workspace trùng tên và map lỗi `500` an toàn.
