@@ -30,6 +30,14 @@ export type WorkspaceErrorContext =
   | 'workspaceMembers'
   | 'memberAdd';
 
+export type WorkflowErrorContext =
+  | 'workflowCreate'
+  | 'workflowStepAdd'
+  | 'workflowActivate'
+  | 'workflowDeactivate'
+  | 'workflowList'
+  | 'workflowDetail';
+
 const DETAIL_INVALID_USER_LOOKUP = 'Invalid User Lookup';
 const DETAIL_WORKSPACE_NOT_FOUND = 'Workspace not found';
 const DETAIL_USER_NOT_IN_WORKSPACE = 'User not belong in the Workspace';
@@ -39,6 +47,12 @@ const DETAIL_INVALID_CREDENTIAL = 'Invalid Username or Password';
 const DETAIL_INVALID_ROLES_ASSIGNMENT = 'Invalid Roles Assignment';
 const DETAIL_MEMBER_ALREADY_EXISED = 'Member already exised';
 const DETAIL_MEMBER_ALREADY_EXISTED = 'Member already existed';
+const DETAIL_INVALID_WORKFLOW_CREATION = 'Invalid Workflow Creation';
+const DETAIL_WORKFLOW_NOT_FOUND = 'Workflow not found';
+const DETAIL_INVALID_WORKFLOW = 'Invalid Workflow';
+const DETAIL_INVALID_WORKFLOW_STATUS = 'Invalid Workflow status';
+const DETAIL_INVALID_WORKFLOW_ACTIVATION = 'Invalid Workflow Activation';
+const DETAIL_INVALID_WORKFLOW_DEACTIVATION = 'Invalid Workflow Deactivation';
 
 /**
  * Parses an HTTP error response body (ProblemDetails / ValidationProblemDetails) into ApiError.
@@ -191,5 +205,97 @@ export function mapWorkspaceError(context: WorkspaceErrorContext, error: unknown
         return 'Thông tin thành viên không hợp lệ. Vui lòng kiểm tra lại.';
       }
       return 'Không thể thêm thành viên lúc này. Vui lòng thử lại sau.';
+  }
+}
+
+/**
+ * Maps backend (HTTP status, ProblemDetails.detail) to approved Gate 0/1 Vietnamese Workflow BA messages.
+ */
+export function mapWorkflowError(context: WorkflowErrorContext, error: unknown): string {
+  if (!(error instanceof ApiError)) {
+    if (context === 'workflowList') {
+      return 'Không thể tải danh sách quy trình. Vui lòng thử lại.';
+    }
+    return 'Đã xảy ra lỗi kết nối. Vui lòng thử lại sau.';
+  }
+
+  const { status, detail } = error;
+
+  if (status === 401) {
+    return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+  }
+
+  switch (context) {
+    case 'workflowCreate':
+      if (status === 400 && detail === DETAIL_INVALID_WORKFLOW_CREATION) {
+        return 'Tên workflow đã tồn tại trong workspace hoặc bạn không còn quyền thao tác tại workspace này.';
+      }
+      if (status === 400) {
+        return 'Vui lòng nhập đầy đủ tên và mô tả quy trình.';
+      }
+      return 'Không thể tạo quy trình lúc này. Vui lòng thử lại sau.';
+
+    case 'workflowStepAdd':
+      if (status === 404 && (detail === DETAIL_WORKFLOW_NOT_FOUND || detail === null)) {
+        return 'Không tìm thấy quy trình phê duyệt.';
+      }
+      if (status === 400 && detail === DETAIL_INVALID_WORKFLOW) {
+        return 'Chỉ có thể thêm bước khi quy trình đang ở trạng thái Nháp (Draft).';
+      }
+      if (status === 400 && detail === DETAIL_INVALID_WORKFLOW_CREATION) {
+        return 'Bạn hoặc người phê duyệt được chọn không phải thành viên đang hoạt động của workspace.';
+      }
+      if (status === 400) {
+        return 'Vui lòng nhập tên bước và chọn người phê duyệt.';
+      }
+      return 'Không thể thêm bước lúc này. Vui lòng thử lại sau.';
+
+    case 'workflowActivate':
+      if (status === 404 && (detail === DETAIL_WORKFLOW_NOT_FOUND || detail === null)) {
+        return 'Không tìm thấy quy trình phê duyệt.';
+      }
+      if (status === 400 && detail === DETAIL_USER_NOT_IN_WORKSPACE) {
+        return 'Bạn không có quyền kích hoạt quy trình trong workspace này.';
+      }
+      if (status === 400 && detail === DETAIL_INVALID_WORKFLOW_STATUS) {
+        return 'Chỉ có thể kích hoạt quy trình đang ở trạng thái Nháp (Draft).';
+      }
+      if (status === 406 && (detail === DETAIL_INVALID_WORKFLOW_ACTIVATION || detail === null)) {
+        return 'Quy trình cần có ít nhất 1 bước phê duyệt trước khi kích hoạt.';
+      }
+      return 'Không thể kích hoạt quy trình lúc này. Vui lòng thử lại sau.';
+
+    case 'workflowDeactivate':
+      if (status === 404 && (detail === DETAIL_WORKFLOW_NOT_FOUND || detail === null)) {
+        return 'Không tìm thấy quy trình phê duyệt.';
+      }
+      if (status === 400 && detail === DETAIL_USER_NOT_IN_WORKSPACE) {
+        return 'Bạn không có quyền thao tác trên workspace này.';
+      }
+      if (status === 403 && (detail === DETAIL_INVALID_WORKFLOW_DEACTIVATION || detail === null)) {
+        return 'Chỉ Chủ sở hữu hoặc Quản trị viên mới có quyền vô hiệu hóa quy trình.';
+      }
+      if (status === 400 && detail === DETAIL_INVALID_WORKFLOW_STATUS) {
+        return 'Chỉ có thể vô hiệu hóa quy trình đang ở trạng thái Hoạt động (Active).';
+      }
+      return 'Không thể vô hiệu hóa quy trình lúc này. Vui lòng thử lại sau.';
+
+    case 'workflowList':
+      if (status === 404 && (detail === DETAIL_WORKSPACE_NOT_FOUND || detail === null)) {
+        return 'Không tìm thấy không gian làm việc.';
+      }
+      if (status === 400 && detail === DETAIL_USER_NOT_IN_WORKSPACE) {
+        return 'Bạn không phải thành viên đang hoạt động của workspace này.';
+      }
+      return 'Không thể tải danh sách quy trình. Vui lòng thử lại.';
+
+    case 'workflowDetail':
+      if (status === 404 && (detail === DETAIL_WORKFLOW_NOT_FOUND || detail === null)) {
+        return 'Không tìm thấy quy trình phê duyệt.';
+      }
+      if (status === 400 && detail === DETAIL_INVALID_WORKFLOW) {
+        return 'Bạn không có quyền xem quy trình phê duyệt này.';
+      }
+      return 'Không thể tải chi tiết quy trình. Vui lòng thử lại.';
   }
 }

@@ -1,7 +1,7 @@
 # UC-WF-05 — Xem danh sách Workflow theo Workspace
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Đã chốt thông báo người dùng và giữ nguyên hiện trạng `OBS-WF-06`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -43,9 +43,9 @@ Không thay đổi dữ liệu.
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Workspace không tồn tại | 2 | 404 · `Workspace not found` | TBD |
-| E2 | Người dùng không phải thành viên Active của workspace | 3 | 400 · `User not belong in the Workspace` | TBD |
-| E3 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
+| E1 | Workspace không tồn tại | 2 | 404 · `Workspace not found` | Không tìm thấy không gian làm việc. |
+| E2 | Người dùng không phải thành viên Active của workspace | 3 | 400 · `User not belong in the Workspace` | Bạn không phải thành viên đang hoạt động của workspace này. |
+| E3 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 
 ## Dữ liệu
 
@@ -56,6 +56,7 @@ Không thay đổi dữ liệu.
 - `status`: `0` (Draft) | `1` (Active) | `2` (Inactive).
 - Không phân trang, không có tham số lọc từ backend.
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
-- **OBS-WF-06** — route thiếu ràng buộc `:guid` và chưa có query filter `status`.
+- Luồng thay thế `A1` (empty state `[]`): Hiển thị trạng thái trống hướng dẫn tạo quy trình đầu tiên cho workspace.
+- **OBS-WF-06** (✅) — giữ nguyên BE; FE bảo đảm truyền `workspaceId` hợp lệ và lọc trạng thái (`Draft`/`Active`/`Inactive`) phía client.

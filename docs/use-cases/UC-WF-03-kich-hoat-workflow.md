@@ -1,7 +1,7 @@
 # UC-WF-03 — Kích hoạt Workflow
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Đã chốt thông báo người dùng và giữ nguyên hiện trạng `OBS-WF-05`, `OBS-WF-07`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -47,11 +47,11 @@ Owner/Admin chọn "Kích hoạt" trên một workflow Draft.
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Workflow không tồn tại | 2 | 404 · `Workflow not found` | TBD |
-| E2 | Người dùng không thuộc workspace, Inactive, hoặc chỉ có vai trò `Member` | 3 | 400 · `User not belong in the Workspace` (xem OBS-WF-05) | TBD |
-| E3 | Workflow không ở trạng thái Draft (đang Active hoặc Inactive) | 4 | 400 · `Invalid Workflow status` | TBD |
-| E4 | Workflow chưa có bước phê duyệt nào | 5 | 406 · `Invalid Workflow Activation` | TBD |
-| E5 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
+| E1 | Workflow không tồn tại | 2 | 404 · `Workflow not found` | Không tìm thấy quy trình phê duyệt. |
+| E2 | Người dùng không thuộc workspace, Inactive, hoặc chỉ có vai trò `Member` | 3 | 400 · `User not belong in the Workspace` (xem OBS-WF-05) | Bạn không có quyền kích hoạt quy trình trong workspace này. |
+| E3 | Workflow không ở trạng thái Draft (đang Active hoặc Inactive) | 4 | 400 · `Invalid Workflow status` | Chỉ có thể kích hoạt quy trình đang ở trạng thái Nháp (Draft). |
+| E4 | Workflow chưa có bước phê duyệt nào | 5 | 406 · `Invalid Workflow Activation` | Quy trình cần có ít nhất 1 bước phê duyệt trước khi kích hoạt. |
+| E5 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 
 ## Dữ liệu
 
@@ -59,7 +59,7 @@ Owner/Admin chọn "Kích hoạt" trên một workflow Draft.
 
 **Đầu ra:** `{ data: { message: "Workflow activated" }, message: "Success" }`
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
-- **OBS-WF-05** — `Member` bị từ chối với HTTP `400` thay vì `403` (lệch với `UC-WF-04`).
-- **OBS-WF-07** — không cập nhật `UpdatedAt`.
+- Thông báo thành công (`200`): `"Đã kích hoạt quy trình phê duyệt."`
+- **OBS-WF-05, OBS-WF-07** (✅) — giữ nguyên BE; FE ẩn nút kích hoạt với `Member` và map đầy đủ `400`/`404`/`406`.

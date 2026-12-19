@@ -1,7 +1,7 @@
 # UC-WF-06 — Xem chi tiết Workflow
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Đã chốt thông báo người dùng và giữ nguyên hiện trạng `OBS-WF-03`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -43,9 +43,9 @@ Không thay đổi dữ liệu.
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Workflow không tồn tại | 2 | 404 · `Workflow not found` | TBD |
-| E2 | Người dùng không phải thành viên Active của workspace | 3 | 400 · `Invalid Workflow` | TBD |
-| E3 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
+| E1 | Workflow không tồn tại | 2 | 404 · `Workflow not found` | Không tìm thấy quy trình phê duyệt. |
+| E2 | Người dùng không phải thành viên Active của workspace | 3 | 400 · `Invalid Workflow` | Bạn không có quyền xem quy trình phê duyệt này. |
+| E3 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 
 ## Dữ liệu
 
@@ -63,6 +63,7 @@ Không thay đổi dữ liệu.
 }
 ```
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
-- **OBS-WF-03** — `approvalUserId` chỉ là Guid, `Member` không hiển thị được tên người duyệt của từng bước.
+- Luồng thay thế `A1` (`steps: []`): Hiển thị trạng thái trống ở phần các bước phê duyệt kèm gợi ý thêm bước đầu tiên nếu workflow đang ở trạng thái `Draft`.
+- **OBS-WF-03** (✅) — giữ nguyên BE chỉ trả `approvalUserId`; FE hiển thị `User ID` (kèm sao chép & nhãn `(Bạn)` nếu trùng người dùng hiện tại).

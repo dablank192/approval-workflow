@@ -22,7 +22,7 @@ interface OnboardingHomeCardProps {
 
 const workflowSteps = [
   { label: 'Workspace', detail: 'Tổ chức nhóm & phân quyền thành viên', ready: true },
-  { label: 'Workflow', detail: 'Thiết lập các bước phê duyệt tuần tự', ready: false },
+  { label: 'Workflow', detail: 'Thiết lập các bước phê duyệt tuần tự', ready: true },
   { label: 'Gửi yêu cầu', detail: 'Khởi tạo và trình duyệt yêu cầu', ready: false },
   { label: 'Phê duyệt', detail: 'Xử lý hộp thư phê duyệt tập trung', ready: false },
 ];

@@ -45,6 +45,7 @@ test.describe('Auth & User E2E (Real Backend Integration)', () => {
     // 3. UC-AUTH-02.E1: Wrong password -> 401 mapped BA message
     await page.getByRole('link', { name: 'Đăng nhập' }).click();
     await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
 
     await page.getByLabel(/Email/).fill(email);
     await page.getByLabel('Mật khẩu *').fill('WrongPassword!');

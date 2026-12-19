@@ -1,10 +1,8 @@
 # BR-WF — Business Rules: Quản lý Quy trình (Workflow)
 
-> [!WARNING]
-> **Trạng thái: DRAFT — reverse-engineered from backend.**
-> Tài liệu này được trích xuất từ mã nguồn backend (`main` commit `b1c99ab`, branch `docs/ba-reverse-engineering`), **chưa phải** nguồn sự thật nghiệp vụ.
-> Human owner phải duyệt / sửa từng rule. Mọi rule bị owner bác bỏ sẽ trở thành **Alignment Issue** với backend.
-> Các hành vi đáng ngờ của backend **không** được ghi thành rule — xem mục [Backend Observations](#6-backend-observations).
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0 — nguồn sự thật nghiệp vụ cho Phase 1).**
+> Đã được human owner duyệt giữ nguyên toàn bộ quy tắc, hiện trạng backend (`OBS-WF-01..09`) và thông báo người dùng trên nhánh `feat/workflow`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -55,6 +53,7 @@ Dẫn chứng: [WorkFlow.cs](../../src/ApprovalWorkflow/Infrastructure/Persisten
 | BR-WF-02 | Mọi thành viên **Active** (kể cả `Member`) của workspace đều được tạo workflow mới, thêm bước vào workflow Draft, xem danh sách workflow và xem chi tiết workflow của workspace đó. | UC-WF-01, 02, 05, 06 | Code | [WorkflowCreate.cs#L76-L87](../../src/ApprovalWorkflow/Feature/Workflow/CreateWorkflow/WorkflowCreate.cs#L76-L87), [WorkflowStepAdd.cs#L78-L89](../../src/ApprovalWorkflow/Feature/Workflow/AddWorkflowStep/WorkflowStepAdd.cs#L78-L89), [WorkflowGet.cs#L63-L76](../../src/ApprovalWorkflow/Feature/Workflow/GetWorkflow/WorkflowGet.cs#L63-L76), [WorkflowDetailGet.cs#L69-L77](../../src/ApprovalWorkflow/Feature/Workflow/GetWorkflowDetail/WorkflowDetailGet.cs#L69-L77) |
 | BR-WF-03 | Chỉ thành viên **Active** có vai trò **Owner (`O`)** hoặc **Admin (`A`)** của workspace mới được kích hoạt (`activate`) hoặc vô hiệu hóa (`deactive`) workflow. | UC-WF-03, UC-WF-04 | Code | [WorkflowActivate.cs#L64-L76](../../src/ApprovalWorkflow/Feature/Workflow/ActivateWorkflow/WorkflowActivate.cs#L64-L76), [WorkflowDeactivate.cs#L74-L88](../../src/ApprovalWorkflow/Feature/Workflow/DeactivateWorkflow/WorkflowDeactivate.cs#L74-L88) |
 | BR-WF-04 | Người được gán làm người phê duyệt cho bước workflow (`approvedUserId`) phải là thành viên **Active** của chính workspace chứa workflow đó. | UC-WF-02 | Code | [WorkflowStepAdd.cs#L91-L102](../../src/ApprovalWorkflow/Feature/Workflow/AddWorkflowStep/WorkflowStepAdd.cs#L91-L102) |
+| BR-WF-05 | Chấp nhận map lỗi cho module Workflow theo cặp `(HTTP status, detail)` (tương tự Auth + User và Workspace) khi một mã lỗi `400 · "Invalid Workflow Creation"` dùng chung cho nhiều nguyên nhân (`OBS-WF-01`). | Toàn module | Chốt Gate 0 | — |
 
 ---
 
@@ -84,22 +83,22 @@ Dẫn chứng: [WorkFlow.cs](../../src/ApprovalWorkflow/Infrastructure/Persisten
 
 ---
 
-## 6. Backend Observations
+## 6. Backend Observations (Đã chốt tại Gate 0)
 
-> [!IMPORTANT]
-> Đây là các hành vi backend **đáng ngờ, thiếu, hoặc chưa rõ ý đồ**. Chúng **không** phải business rule.
+> [!NOTE]
+> Toàn bộ các quan sát dưới đây đã được human owner duyệt **giữ nguyên hiện trạng backend** tại Gate 0; Frontend xử lý an toàn đúng theo hợp đồng hiện có.
 
-| ID | Mức | Quan sát | Ảnh hưởng tới Frontend | Câu hỏi cho owner |
-|---|---|---|---|---|
-| OBS-WF-01 | 🔴 Cao | **Không có mã lỗi ổn định (`errorCode`)**. Trong `WorkflowCreate.cs`, cả lỗi trùng tên workflow lẫn lỗi user không thuộc workspace đều ném `InvalidWorkflowCreationException` (`400 · "Invalid Workflow Creation"`). Trong `WorkflowStepAdd.cs`, cả user hiện tại không thuộc workspace và approver không thuộc workspace đều ném cùng exception `400`. | Frontend không phân biệt được nguyên nhân lỗi để hiển thị thông báo chính xác (vd trùng tên vs không có quyền vs approver không hợp lệ). | Backend có bổ sung `errorCode` ổn định không? |
-| OBS-WF-02 | 🟠 TB | Trong `WorkflowCreate.cs`, backend kiểm tra **trùng tên workflow TRƯỚC khi kiểm tra quyền thành viên workspace**. Người ngoài workspace vẫn dò được tên workflow đã tồn tại hay chưa. | Dễ lộ thông tin tên workflow cho người ngoài. | Đảo thứ tự check quyền lên trước? |
-| OBS-WF-03 | 🟠 TB | Chi tiết workflow (`GET /api/v1/workflow/{workflowId}/detail`) chỉ trả `approvalUserId` (`Guid`), không có `displayName`/`email` của người duyệt. | Thành viên `Member` xem chi tiết workflow không thấy tên người duyệt các bước (chỉ thấy UUID). | Nhúng `approverDisplayName` vào `WorkflowStepDetailGetResult`? |
-| OBS-WF-04 | ❓ Nghiệp vụ | **`Member` thường** được phép tạo workflow Draft và thêm bước vào workflow Draft của người khác trong workspace (không kiểm tra `CreatedBy`), nhưng **không** được kích hoạt/vô hiệu hóa workflow. Ngoài ra không thể kích hoạt lại workflow `Inactive`. | Cần xác nhận: `Member` có thực sự được tạo workflow & thêm bước vào workflow bất kỳ trong workspace không? | Đúng ý đồ hay chỉ Owner/Admin mới được tạo/sửa workflow? |
-| OBS-WF-05 | 🟡 Thấp | Lỗi phân quyền ở `Activate` và `Deactivate` không đồng nhất: `Activate` gộp chung điều kiện `(Admin \|\| Owner)` với kiểm tra thành viên nên trả **`400` `UserNotInWorkspaceException`**, trong khi `Deactivate` tách riêng nên `Member` thường nhận **`403` `InvalidWorkflowDeactivationException`**. Ngoài ra đường dẫn là `deactive` (thiếu chữ `at`). | Hai nút trên cùng một màn hình trả HTTP status và detail khác nhau cho cùng lỗi thiếu quyền. | Thống nhất `403` cho cả `Activate`? |
-| OBS-WF-06 | 🟡 Thấp | `WorkflowGet` dùng route `[HttpGet("{workspaceId}")]` thiếu ràng buộc `:guid`; nếu truyền path sai kiểu Guid không khớp route chuẩn. Không có query filter theo `status`. | Cần đảm bảo gọi đúng Guid; frontend tự lọc `Active` nếu chỉ muốn hiện workflow khả dụng khi tạo Request. | — |
-| OBS-WF-07 | 🟡 Thấp | Tên workflow / tên bước > 250 ký tự không validate trước → lỗi DB → **HTTP 500**. `Activate` và `Deactivate` không cập nhật `UpdatedAt`. `Description` non-nullable ở API nhưng nullable ở DB. | Tên dài gây lỗi 500; form cần biết `Description` bắt buộc hay tùy chọn. | Validate độ dài và làm rõ `Description`? |
-| OBS-WF-08 | ❓ Nghiệp vụ | `WorkflowStepAdd` không chặn gán cùng một người duyệt cho nhiều bước liên tiếp hoặc bước bất kỳ, và chưa có endpoint sửa/xóa bước khi workflow còn Draft. | Nếu lỡ thêm sai bước trong Draft, người dùng không có cách xóa hay sửa lại qua UI. | Có dự định thêm sửa/xóa bước khi Draft? |
-| OBS-WF-09 | ℹ️ Thông tin | Integration tests (`WorkflowCreateTest`, `WorkflowStepAddTest`, `WorkflowActivateTest`, `WorkflowDeactivateTest`, `WorkflowGetTest`, `WorkflowDetailGetTest`) chỉ có **1 happy path** mỗi endpoint. | Cần kiểm chứng runtime các nhánh lỗi ở Phase 3. | — |
+| ID | Mức | Quan sát | Quyết định Gate 0 & Ảnh hưởng tới Frontend |
+|---|---|---|---|
+| OBS-WF-01 | ✅ Đã chốt (Giữ BE) | `WorkflowCreate.cs` dùng chung `400 · "Invalid Workflow Creation"` cho cả trùng tên workflow lẫn caller không thuộc workspace; `WorkflowStepAdd.cs` dùng chung cho cả caller và approver không thuộc workspace. | FE map theo cặp `(HTTP status, detail)` sang thông báo gộp an toàn theo ngữ cảnh màn hình. |
+| OBS-WF-02 | ✅ Đã chốt (Giữ BE) | `WorkflowCreate.cs` kiểm tra trùng tên workflow trước khi kiểm tra quyền thành viên workspace. | Giữ nguyên hiện trạng BE; FE chỉ mở màn hình tạo workflow bên trong workspace mà người dùng đang là thành viên Active. |
+| OBS-WF-03 | ✅ Đã chốt (Giữ BE) | `GET /api/v1/workflow/{workflowId}/detail` chỉ trả `approvalUserId` (`Guid`), không trả `displayName`/`email`. | FE hiển thị `approvalUserId` (rút gọn/sao chép + gắn `(Bạn)` nếu trùng người dùng hiện tại) và chọn người duyệt từ danh sách thành viên Active của workspace (`UC-WS-05`). |
+| OBS-WF-04 | ✅ Đã chốt (Giữ BE) | `Member` thường được tạo workflow Draft và thêm bước vào workflow Draft bất kỳ trong workspace, nhưng không được Activate/Deactivate; workflow `Inactive` không thể bật lại. | Giữ đúng phân quyền hiện tại của BE (`BR-WF-02`, `BR-WF-03`, `BR-WF-16`). |
+| OBS-WF-05 | ✅ Đã chốt (Giữ BE) | `Member` bị `Activate` trả `400 · "User not belong in the Workspace"`, còn `Deactivate` trả `403 · "Invalid Workflow Deactivation"`. Đường dẫn là `deactive`. | FE ẩn nút Activate/Deactivate đối với `Member`, map đủ cả `400` và `403`, gọi đúng endpoint `/deactive` từ Orval. |
+| OBS-WF-06 | ✅ Đã chốt (Giữ BE) | `WorkflowGet` thiếu ràng buộc `:guid` ở route và không có query filter theo `status`. | FE bảo đảm truyền `workspaceId` hợp lệ và thực hiện lọc `status` (`Draft`/`Active`/`Inactive`) ở phía client. |
+| OBS-WF-07 | ✅ Đã chốt (Giữ BE) | Tên workflow / tên bước > 250 ký tự gây lỗi DB `500`; `Activate`/`Deactivate` không cập nhật `UpdatedAt`; `Description` bắt buộc ở API nhưng nullable ở DB. | FE yêu cầu nhập `description`, hỗ trợ đếm UX ≤ 250 ký tự cho `name`, và map lỗi `500` an toàn. |
+| OBS-WF-08 | ✅ Đã chốt (Giữ BE) | Cho phép gán trùng approver cho nhiều bước; chưa có endpoint sửa/xóa bước khi Draft. | Phạm vi Workflow hiện tại chỉ có thêm bước tuần tự (`UC-WF-02`), không hiển thị nút sửa/xóa bước. |
+| OBS-WF-09 | ℹ️ Ghi nhận | Integration tests backend chỉ cover 1 happy path mỗi endpoint. | FE tự cover các luồng lỗi và phân quyền trong unit/component/E2E tests. |
 
 ---
 
