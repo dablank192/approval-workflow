@@ -14,6 +14,20 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    watch: {
+      ignored: ['**/test-results/**', '**/playwright-report/**'],
+    },
+    proxy: {
+      '/api': {
+        target: 'https://localhost:7267',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
+  preview: {
+    port: 5173,
+    strictPort: true,
     proxy: {
       '/api': {
         target: 'https://localhost:7267',

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ApiError,
   mapAuthUserError,
+  mapWorkflowError,
   mapWorkspaceError,
   parseApiErrorResponse,
 } from '@/lib/api-error';
@@ -142,6 +143,110 @@ describe('mapWorkspaceError', () => {
     );
 
     expect(mapWorkspaceError('memberAdd', new ApiError({ status: 401, detail: null }))).toBe(
+      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+    );
+  });
+});
+
+describe('mapWorkflowError', () => {
+  it('maps workflowCreate and workflowStepAdd errors', () => {
+    expect(
+      mapWorkflowError(
+        'workflowCreate',
+        new ApiError({ status: 400, detail: 'Invalid Workflow Creation' })
+      )
+    ).toBe(
+      'Tên workflow đã tồn tại trong workspace hoặc bạn không còn quyền thao tác tại workspace này.'
+    );
+    expect(mapWorkflowError('workflowCreate', new ApiError({ status: 400, detail: null }))).toBe(
+      'Vui lòng nhập đầy đủ tên và mô tả quy trình.'
+    );
+    expect(
+      mapWorkflowError(
+        'workflowCreate',
+        new ApiError({ status: 500, detail: 'Unknown System Error' })
+      )
+    ).toBe('Không thể tạo quy trình lúc này. Vui lòng thử lại sau.');
+
+    expect(
+      mapWorkflowError(
+        'workflowStepAdd',
+        new ApiError({ status: 404, detail: 'Workflow not found' })
+      )
+    ).toBe('Không tìm thấy quy trình phê duyệt.');
+    expect(
+      mapWorkflowError(
+        'workflowStepAdd',
+        new ApiError({ status: 400, detail: 'Invalid Workflow' })
+      )
+    ).toBe('Chỉ có thể thêm bước khi quy trình đang ở trạng thái Nháp (Draft).');
+    expect(
+      mapWorkflowError(
+        'workflowStepAdd',
+        new ApiError({ status: 400, detail: 'Invalid Workflow Creation' })
+      )
+    ).toBe('Bạn hoặc người phê duyệt được chọn không phải thành viên đang hoạt động của workspace.');
+  });
+
+  it('maps workflowActivate, workflowDeactivate, workflowList and workflowDetail errors', () => {
+    expect(
+      mapWorkflowError(
+        'workflowActivate',
+        new ApiError({ status: 406, detail: 'Invalid Workflow Activation' })
+      )
+    ).toBe('Quy trình cần có ít nhất 1 bước phê duyệt trước khi kích hoạt.');
+    expect(
+      mapWorkflowError(
+        'workflowActivate',
+        new ApiError({ status: 400, detail: 'User not belong in the Workspace' })
+      )
+    ).toBe('Bạn không có quyền kích hoạt quy trình trong workspace này.');
+    expect(
+      mapWorkflowError(
+        'workflowActivate',
+        new ApiError({ status: 400, detail: 'Invalid Workflow status' })
+      )
+    ).toBe('Chỉ có thể kích hoạt quy trình đang ở trạng thái Nháp (Draft).');
+
+    expect(
+      mapWorkflowError(
+        'workflowDeactivate',
+        new ApiError({ status: 403, detail: 'Invalid Workflow Deactivation' })
+      )
+    ).toBe('Chỉ Chủ sở hữu hoặc Quản trị viên mới có quyền vô hiệu hóa quy trình.');
+    expect(
+      mapWorkflowError(
+        'workflowDeactivate',
+        new ApiError({ status: 400, detail: 'Invalid Workflow status' })
+      )
+    ).toBe('Chỉ có thể vô hiệu hóa quy trình đang ở trạng thái Hoạt động (Active).');
+
+    expect(
+      mapWorkflowError(
+        'workflowList',
+        new ApiError({ status: 404, detail: 'Workspace not found' })
+      )
+    ).toBe('Không tìm thấy không gian làm việc.');
+    expect(
+      mapWorkflowError(
+        'workflowList',
+        new ApiError({ status: 400, detail: 'User not belong in the Workspace' })
+      )
+    ).toBe('Bạn không phải thành viên đang hoạt động của workspace này.');
+
+    expect(
+      mapWorkflowError(
+        'workflowDetail',
+        new ApiError({ status: 404, detail: 'Workflow not found' })
+      )
+    ).toBe('Không tìm thấy quy trình phê duyệt.');
+    expect(
+      mapWorkflowError(
+        'workflowDetail',
+        new ApiError({ status: 400, detail: 'Invalid Workflow' })
+      )
+    ).toBe('Bạn không có quyền xem quy trình phê duyệt này.');
+    expect(mapWorkflowError('workflowDetail', new ApiError({ status: 401, detail: null }))).toBe(
       'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
     );
   });

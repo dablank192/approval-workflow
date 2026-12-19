@@ -1,7 +1,7 @@
 # UC-WF-02 — Thêm bước phê duyệt vào Workflow
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Đã chốt thông báo người dùng và giữ nguyên hiện trạng `OBS-WF-01`, `OBS-WS-03`, `OBS-WF-07`, `OBS-WF-08`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -47,13 +47,13 @@ Người dùng chọn "Thêm bước" trong màn hình chi tiết workflow Draft
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Workflow không tồn tại | 3 | 404 · `Workflow not found` | TBD |
-| E2 | Workflow không ở trạng thái Draft (đã Active hoặc Inactive) | 4 | 400 · `Invalid Workflow` | TBD |
-| E3 | Người thao tác không phải thành viên Active của workspace | 5 | 400 · `Invalid Workflow Creation` | TBD |
-| E4 | Người phê duyệt không phải thành viên Active của workspace | 6 | 400 · `Invalid Workflow Creation` (trùng E3 — xem OBS-WF-01) | TBD |
-| E5 | Thiếu trường bắt buộc | 2 | 400 · ValidationProblemDetails *(Suy luận)* | TBD |
-| E6 | `name` > 250 ký tự | 8 | 500 · `Unknown System Error` (xem OBS-WF-07) | TBD |
-| E7 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
+| E1 | Workflow không tồn tại | 3 | 404 · `Workflow not found` | Không tìm thấy quy trình phê duyệt. |
+| E2 | Workflow không ở trạng thái Draft (đã Active hoặc Inactive) | 4 | 400 · `Invalid Workflow` | Chỉ có thể thêm bước khi quy trình đang ở trạng thái Nháp (Draft). |
+| E3 | Người thao tác không phải thành viên Active của workspace | 5 | 400 · `Invalid Workflow Creation` | Bạn hoặc người phê duyệt được chọn không phải thành viên đang hoạt động của workspace. |
+| E4 | Người phê duyệt không phải thành viên Active của workspace | 6 | 400 · `Invalid Workflow Creation` (trùng E3 — xem OBS-WF-01) | Bạn hoặc người phê duyệt được chọn không phải thành viên đang hoạt động của workspace. |
+| E5 | Thiếu trường bắt buộc | 2 | 400 · ValidationProblemDetails *(Suy luận)* | Vui lòng nhập tên bước và chọn người phê duyệt. |
+| E6 | `name` > 250 ký tự | 8 | 500 · `Unknown System Error` (xem OBS-WF-07) | Không thể thêm bước lúc này. Vui lòng thử lại sau. |
+| E7 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 
 ## Dữ liệu
 
@@ -61,8 +61,7 @@ Người dùng chọn "Thêm bước" trong màn hình chi tiết workflow Draft
 
 **Đầu ra:** `{ data: { workflowId, workflowStepId, workflowStep }, message: "Success" }`
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
-- **OBS-WF-01** (🔴) — E3 và E4 trùng HTTP 400 + `detail`.
-- **OBS-WS-03** — màn hình chọn người phê duyệt từ `UC-WS-05` chưa có `displayName` để hiển thị danh sách thân thiện.
-- **OBS-WF-08** — chưa có API sửa hoặc xóa bước đã thêm trong Draft.
+- Thông báo thành công (`201`): `"Đã thêm bước phê duyệt vào quy trình."`
+- **OBS-WF-01, OBS-WS-03, OBS-WF-07, OBS-WF-08** (✅) — giữ nguyên BE; FE lấy danh sách người phê duyệt Active từ `UC-WS-05` (hiển thị `User ID`, vai trò, nhãn `(Bạn)` nếu trùng user hiện tại), hỗ trợ đếm UX ≤ 250 ký tự cho tên bước và map lỗi gộp E3/E4.

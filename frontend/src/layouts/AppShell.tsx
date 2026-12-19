@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Building2, CheckSquare, Home, Info, Menu, User, Users, X } from 'lucide-react';
+import { Building2, CheckSquare, GitBranch, Home, Info, Menu, User, Users, X } from 'lucide-react';
 import { NavLink, useMatch } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { WorkspaceSwitcher } from '@/features/workspaces/components/WorkspaceSwitcher';
@@ -97,6 +97,14 @@ export function AppShell({ title, accountMenu, children }: AppShellProps) {
             >
               <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Thông tin chung</span>
+            </NavLink>
+            <NavLink
+              to={`/workspaces/${activeWorkspaceId}/workflows`}
+              onClick={() => setMobileOpen(false)}
+              className={navLinkClass}
+            >
+              <GitBranch className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Quy trình</span>
             </NavLink>
             <NavLink
               to={`/workspaces/${activeWorkspaceId}/members`}

@@ -44,7 +44,7 @@ export function WorkspaceHeader({
         {actions && <div className="shrink-0">{actions}</div>}
       </div>
 
-      <nav aria-label="Điều hướng trong workspace" className="flex items-center gap-2 pt-1">
+      <nav aria-label="Điều hướng trong workspace" className="flex flex-wrap items-center gap-2 pt-1">
         <NavLink
           to={`/workspaces/${workspaceId}`}
           end
@@ -58,6 +58,19 @@ export function WorkspaceHeader({
           }
         >
           Tổng quan
+        </NavLink>
+        <NavLink
+          to={`/workspaces/${workspaceId}/workflows`}
+          className={({ isActive }) =>
+            cn(
+              'rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150',
+              isActive
+                ? 'bg-indigo-50 text-indigo-900'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            )
+          }
+        >
+          Quy trình
         </NavLink>
         <NavLink
           to={`/workspaces/${workspaceId}/members`}

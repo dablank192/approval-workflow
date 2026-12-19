@@ -1,7 +1,7 @@
 # UC-WF-04 — Vô hiệu hóa Workflow
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Đã chốt thông báo người dùng và giữ nguyên hiện trạng `OBS-WF-04`, `OBS-WF-05`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -47,11 +47,11 @@ Owner/Admin chọn "Vô hiệu hóa" trên một workflow đang Active.
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Workflow không tồn tại | 2 | 404 · `Workflow not found` | TBD |
-| E2 | Người dùng không phải thành viên Active của workspace | 3 | 400 · `User not belong in the Workspace` | TBD |
-| E3 | Người dùng là thành viên Active nhưng chỉ có vai trò `Member` | 4 | 403 · `Invalid Workflow Deactivation` | TBD |
-| E4 | Workflow không ở trạng thái Active (đang Draft hoặc Inactive) | 5 | 400 · `Invalid Workflow status` | TBD |
-| E5 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
+| E1 | Workflow không tồn tại | 2 | 404 · `Workflow not found` | Không tìm thấy quy trình phê duyệt. |
+| E2 | Người dùng không phải thành viên Active của workspace | 3 | 400 · `User not belong in the Workspace` | Bạn không có quyền thao tác trên workspace này. |
+| E3 | Người dùng là thành viên Active nhưng chỉ có vai trò `Member` | 4 | 403 · `Invalid Workflow Deactivation` | Chỉ Chủ sở hữu hoặc Quản trị viên mới có quyền vô hiệu hóa quy trình. |
+| E4 | Workflow không ở trạng thái Active (đang Draft hoặc Inactive) | 5 | 400 · `Invalid Workflow status` | Chỉ có thể vô hiệu hóa quy trình đang ở trạng thái Hoạt động (Active). |
+| E5 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 
 ## Dữ liệu
 
@@ -59,7 +59,7 @@ Owner/Admin chọn "Vô hiệu hóa" trên một workflow đang Active.
 
 **Đầu ra:** `{ data: { message: "Workflow Deactivated" }, message: "Success" }`
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
-- **OBS-WF-04** — không có đường kích hoạt lại workflow `Inactive`.
-- **OBS-WF-05** — đường dẫn là `deactive` (ghi nhận đúng để sinh client Orval); `Member` nhận `403` (khác `400` ở `UC-WF-03`).
+- Thông báo thành công (`200`): `"Đã vô hiệu hóa quy trình phê duyệt."`
+- **OBS-WF-04, OBS-WF-05** (✅) — giữ nguyên BE (gọi đúng đường dẫn `/deactive`, cảnh báo rõ không thể kích hoạt lại khi xác nhận vô hiệu hóa, map đủ `400`/`403`/`404`).

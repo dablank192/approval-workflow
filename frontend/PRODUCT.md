@@ -33,14 +33,15 @@ Người dùng làm việc trên giao diện web tác vụ hàng ngày (`Operate
 - Môi trường web doanh nghiệp nội bộ, ưu tiên desktop (`1280px+`) và tương thích responsive trên tablet/mobile.
 - Ngôn ngữ giao diện: **Tiếng Việt 100%** (nhãn, tiêu đề, menu, nút bấm, validation, thông báo lỗi).
 - Xác thực bằng cookie `HttpOnly; Secure; SameSite=Lax` (`access_token`) thời hạn cố định **30 phút** (không có refresh API; gặp `401` ngoài màn hình đăng nhập sẽ dọn cache phiên và điều hướng về `/login`).
-- Giai đoạn triển khai theo từng cụm Use Case qua 3 cổng duyệt (`Alignment → UI Design → Implementation Plan`). Đã hoàn thành cụm **Auth + User** (`UC-AUTH-01..03`, `UC-USER-01..02`) và đang triển khai cụm **Workspace** (`UC-WS-01..05`).
+- Giai đoạn triển khai theo từng cụm Use Case qua 3 cổng duyệt (`Alignment → UI Design → Implementation Plan`). Đã hoàn thành **Auth + User** (`UC-AUTH-01..03`, `UC-USER-01..02`), **Workspace** (`UC-WS-01..05`), và đang triển khai **Workflow** (`UC-WF-01..06`).
 
 ## Capabilities and Constraints
 
-- **Đã khóa phạm vi & triển khai (Auth + User + Workspace)**:
+- **Đã khóa phạm vi & triển khai (Auth + User + Workspace + Workflow)**:
   - Đăng ký tài khoản (`UC-AUTH-01`), Đăng nhập (`UC-AUTH-02`), Đăng xuất (`UC-AUTH-03`), Hồ sơ & nhận diện phiên hiện tại (`UC-USER-01`).
   - Tra cứu người dùng theo workspace (`UC-USER-02`): tích hợp vào UI thêm thành viên của cụm Workspace (`UC-WS-04`).
   - Không gian làm việc (`UC-WS-01..05`): tạo workspace, danh sách workspace của tôi & bộ chuyển Workspace trên `AppShell`, chi tiết workspace, xem danh sách thành viên (`userId`-only) và thêm thành viên với vai trò `A`/`M`.
+  - Quy trình phê duyệt (`UC-WF-01..06`): danh sách quy trình theo workspace, tạo quy trình Draft, thêm bước phê duyệt tuần tự gắn thành viên Active, xem chi tiết quy trình, kích hoạt (`Draft → Active`) và vô hiệu hóa (`Active → Inactive`) cho `Owner`/`Admin`.
 - **Ràng buộc nghiệp vụ & kỹ thuật (`AGENTS.md`)**:
   - Frontend không tự bù đắp hay thay đổi logic nghiệp vụ backend; không thêm global state library ngoài TanStack Query / React Hook Form / local state / React Router.
   - Không hiển thị dữ liệu hoặc hành động không có trong tài liệu BA đã duyệt và OpenAPI runtime.
@@ -55,9 +56,9 @@ Người dùng làm việc trên giao diện web tác vụ hàng ngày (`Operate
 
 ## Evidence on Hand
 
-- Đặc tả nghiệp vụ đã duyệt (Gate 0): `docs/business-rules/BR-AUTH-auth.md`, `BR-USER-user.md`, `BR-WS-workspace.md` và `docs/use-cases/UC-AUTH-01..03`, `UC-USER-01..02`, `UC-WS-01..05`.
+- Đặc tả nghiệp vụ đã duyệt (Gate 0): `docs/business-rules/BR-AUTH-auth.md`, `BR-USER-user.md`, `BR-WS-workspace.md`, `BR-WF-workflow.md` và `docs/use-cases/UC-AUTH-01..03`, `UC-USER-01..02`, `UC-WS-01..05`, `UC-WF-01..06`.
 - Hợp đồng API runtime: OpenAPI `3.1.1` từ ASP.NET Core backend (`https://localhost:7267/openapi/v1.json`).
-- Báo cáo căn chỉnh đã duyệt (Gate 1): `frontend/reports/UC-AUTH-USER/01-alignment-report.md`, `frontend/reports/UC-WS/01-alignment-report.md`.
+- Báo cáo căn chỉnh đã duyệt (Gate 1): `frontend/reports/UC-AUTH-USER/01-alignment-report.md`, `frontend/reports/UC-WS/01-alignment-report.md`, `frontend/reports/UC-WF/01-alignment-report.md`.
 - Lưu ý: Chưa có bộ nhận diện thương hiệu (logo/màu hãng) hay ảnh minh họa riêng; sử dụng hệ thống icon Lucide React và typography sạch.
 
 ## Product Principles

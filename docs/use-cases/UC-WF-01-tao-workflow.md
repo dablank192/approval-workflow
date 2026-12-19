@@ -1,7 +1,7 @@
 # UC-WF-01 — Tạo Workflow
 
-> [!WARNING]
-> **DRAFT — reverse-engineered from backend.** Chưa được human owner duyệt. Cột "Thông báo cho người dùng" để **TBD** — owner điền.
+> [!NOTE]
+> **Trạng thái: APPROVED (Gate 0).** Đã chốt thông báo người dùng và giữ nguyên hiện trạng `OBS-WF-01`, `OBS-WF-02`, `OBS-WF-04`, `OBS-WF-07`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -44,11 +44,11 @@ Người dùng chọn "Tạo Workflow" trong workspace.
 
 | ID | Điều kiện | Tại bước | Backend (HTTP · `detail`) | Thông báo cho người dùng |
 |---|---|---|---|---|
-| E1 | Tên workflow đã tồn tại trong workspace | 3 | 400 · `Invalid Workflow Creation` | TBD |
-| E2 | Người dùng không phải thành viên Active của workspace | 4 | 400 · `Invalid Workflow Creation` (trùng E1 — xem OBS-WF-01) | TBD |
-| E3 | Thiếu `name` hoặc `description` | 2 | 400 · ValidationProblemDetails *(Suy luận)* | TBD |
-| E4 | `name` > 250 ký tự | 5 | 500 · `Unknown System Error` (xem OBS-WF-07) | TBD |
-| E5 | Chưa đăng nhập / phiên hết hạn | — | 401 | TBD |
+| E1 | Tên workflow đã tồn tại trong workspace | 3 | 400 · `Invalid Workflow Creation` | Tên workflow đã tồn tại trong workspace hoặc bạn không còn quyền thao tác tại workspace này. |
+| E2 | Người dùng không phải thành viên Active của workspace | 4 | 400 · `Invalid Workflow Creation` (trùng E1 — xem OBS-WF-01) | Tên workflow đã tồn tại trong workspace hoặc bạn không còn quyền thao tác tại workspace này. |
+| E3 | Thiếu `name` hoặc `description` | 2 | 400 · ValidationProblemDetails *(Suy luận)* | Vui lòng nhập đầy đủ tên và mô tả quy trình. |
+| E4 | `name` > 250 ký tự | 5 | 500 · `Unknown System Error` (xem OBS-WF-07) | Không thể tạo quy trình lúc này. Vui lòng thử lại sau. |
+| E5 | Chưa đăng nhập / phiên hết hạn | — | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. |
 
 ## Dữ liệu
 
@@ -56,9 +56,7 @@ Người dùng chọn "Tạo Workflow" trong workspace.
 
 **Đầu ra:** `{ data: { workflowId, workspaceId }, message: "Success" }`
 
-## Vấn đề mở
+## Quyết định đã chốt (Gate 0)
 
-- **OBS-WF-01** (🔴) — E1 và E2 trả cùng HTTP 400 và `detail`.
-- **OBS-WF-02** — kiểm tra trùng tên trước khi kiểm tra quyền thành viên.
-- **OBS-WF-04** — cho phép `Member` thường tạo workflow?
-- **OBS-WF-07** — giới hạn độ dài `name` & tính bắt buộc của `description`.
+- Thông báo thành công (`201`): `"Tạo quy trình phê duyệt thành công."`
+- **OBS-WF-01, OBS-WF-02, OBS-WF-04, OBS-WF-07** (✅) — giữ nguyên hiện trạng backend; FE map lỗi `(400, "Invalid Workflow Creation")` gộp cho E1/E2, hỗ trợ đếm UX ≤ 250 ký tự cho `name` và yêu cầu nhập `description`.
